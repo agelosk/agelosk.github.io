@@ -28,7 +28,10 @@
      "sameAs": ["https://scholar.google.com/citations?user=WbgY21EAAAAJ", "https://github.com/agelosk"]}
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="shortcut icon" href="images/favicon/favicon.ico" type="image/x-icon">
+    <link rel="icon" type="image/png" sizes="32x32" href="images/favicon/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="images/favicon/favicon-16x16.png">
+  <link rel="apple-touch-icon" href="images/favicon/apple-touch-icon.png">
+  <link rel="shortcut icon" href="images/favicon/favicon.ico" type="image/x-icon">
     <link rel="stylesheet" type="text/css" href="stylesheet.css">
     
   </head>
@@ -133,25 +136,14 @@
   </td>
 </tr>
 
-<tr onmouseout="omnihmr_stop()" onmouseover="omnihmr_start()">
+<tr>
   <td style="padding:20px;width:25%;vertical-align:middle">
     <div class="one">
-    <div class="two" id='omnihmr_image'><video width=100% height=100% muted autoplay loop playsinline style="object-fit:cover">
-    <source src="images/omnihmr.mp4" type="video/mp4">
-    Your browser does not support the video tag.
-    </video></div>
-      <img src='images/omnihmr.jpg' width="160" alt="OmniHMR meshes on a photo of a toddler and an adult">
+      <video muted autoplay loop playsinline poster="images/omnihmr_boys_poster.jpg"
+             aria-label="OmniHMR on a photo of two boys jumping: the photo, the predicted meshes on it, then the meshes in 3D">
+      <source src="images/omnihmr_boys.mp4" type="video/mp4">
+      </video>
     </div>
-    <script type="text/javascript">
-      function omnihmr_start() {
-        document.getElementById('omnihmr_image').style.opacity = "1";
-      }
-
-      function omnihmr_stop() {
-        document.getElementById('omnihmr_image').style.opacity = "0";
-      }
-      omnihmr_stop()
-    </script>
   </td>
   <td style="padding:20px;width:75%;vertical-align:middle">
     <a href="omnihmr/">
@@ -181,25 +173,14 @@
   </td>
 </tr>
 
-<tr onmouseout="cairn_stop()" onmouseover="cairn_start()">
+<tr>
   <td style="padding:20px;width:25%;vertical-align:middle">
     <div class="one">
-    <div class="two" id='cairn_image'><video width=100% height=100% muted autoplay loop playsinline style="object-fit:cover">
-    <source src="images/cairn.mp4" type="video/mp4">
-    Your browser does not support the video tag.
-    </video></div>
-      <img src='images/cairn.jpg' width="160" alt="Cairn's 3D route of the held object around a pillar into the basket">
+      <video muted autoplay loop playsinline poster="images/cairn_teaser_live_poster.jpg"
+             aria-label="Cairn steering a frozen robot policy: the held box is carried around a pillar into the basket as its 3D route draws in">
+      <source src="images/cairn_teaser_live.mp4" type="video/mp4">
+      </video>
     </div>
-    <script type="text/javascript">
-      function cairn_start() {
-        document.getElementById('cairn_image').style.opacity = "1";
-      }
-
-      function cairn_stop() {
-        document.getElementById('cairn_image').style.opacity = "0";
-      }
-      cairn_stop()
-    </script>
   </td>
   <td style="padding:20px;width:75%;vertical-align:middle">
     <a href="cairn/">

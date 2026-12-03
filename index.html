@@ -127,7 +127,10 @@
 <tr onmouseout="omnihmr_stop()" onmouseover="omnihmr_start()">
   <td style="padding:20px;width:25%;vertical-align:middle">
     <div class="one">
-    <div class="two" id='omnihmr_image'><img src='images/omnihmr_3d.jpg' width="160" alt="OmniHMR meshes in 3D at metric scale"></div>
+    <div class="two" id='omnihmr_image'><video width=100% height=100% muted autoplay loop playsinline style="object-fit:cover">
+    <source src="images/omnihmr.mp4" type="video/mp4">
+    Your browser does not support the video tag.
+    </video></div>
       <img src='images/omnihmr.jpg' width="160" alt="OmniHMR meshes on a photo of a toddler and an adult">
     </div>
     <script type="text/javascript">
@@ -175,7 +178,7 @@
     <source src="images/cairn.mp4" type="video/mp4">
     Your browser does not support the video tag.
     </video></div>
-      <img src='images/cairn.jpg' width="160" alt="Frozen VLA steered by Cairn around a pillar">
+      <img src='images/cairn.jpg' width="160" alt="Cairn's 3D routes of the held object around a pillar">
     </div>
     <script type="text/javascript">
       function cairn_start() {
@@ -235,7 +238,7 @@
     </script>
   </td>
   <td style="padding:20px;width:75%;vertical-align:middle">
-    <a href="https://arxiv.org/abs/2312.00112">
+    <a href="dynmf/">
       <span class="papertitle">DynMF: Neural Motion Factorization for Real-time Dynamic View Synthesis with 3D Gaussian Splatting
 </span>
     </a>

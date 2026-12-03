@@ -20,6 +20,13 @@
     <title>Agelos Kratimenos</title>
 
     <meta name="author" content="Agelos Kratimenos">
+    <meta name="description" content="Agelos Kratimenos, PhD student at the GRASP Lab, University of Pennsylvania: 3D computer vision, dynamic scene reconstruction, human mesh recovery and robot learning. Papers: DynMF2, OmniHMR, Cairn, DynMF.">
+    <link rel="canonical" href="https://agelosk.github.io/">
+    <script type="application/ld+json">
+    {"@context": "https://schema.org", "@type": "Person", "name": "Agelos Kratimenos", "url": "https://agelosk.github.io/",
+     "affiliation": {"@type": "Organization", "name": "University of Pennsylvania"},
+     "sameAs": ["https://scholar.google.com/citations?user=WbgY21EAAAAJ", "https://github.com/agelosk"]}
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="shortcut icon" href="images/favicon/favicon.ico" type="image/x-icon">
     <link rel="stylesheet" type="text/css" href="stylesheet.css">
@@ -81,11 +88,13 @@
 <tr onmouseout="dynmf2_stop()" onmouseover="dynmf2_start()">
   <td style="padding:20px;width:25%;vertical-align:middle">
     <div class="one">
-    <div class="two" id='dynmf2_image'><video width=100% height=100% muted autoplay loop playsinline style="object-fit:cover">
-    <source src="images/dynmf2.mp4" type="video/mp4">
-    Your browser does not support the video tag.
+    <div class="two" id='dynmf2_image'><video muted autoplay loop playsinline poster="images/dynmf2_bear_motion_poster.jpg" aria-hidden="true">
+    <source src="images/dynmf2_bear_motion.mp4" type="video/mp4">
     </video></div>
-      <img src='images/dynmf2.jpg' width="160" alt="DynMF2 motions on teddy">
+      <video muted autoplay loop playsinline poster="images/dynmf2_bear_reveal_poster.jpg"
+             aria-label="DynMF2 on a video of a walking bear: each rigid motion in its own colour, with its SE(3) frame">
+      <source src="images/dynmf2_bear_reveal.mp4" type="video/mp4">
+      </video>
     </div>
     <script type="text/javascript">
       function dynmf2_start() {
@@ -104,7 +113,7 @@
     </a>
     <br>
     <strong>Agelos Kratimenos*</strong>,
-    Yile Hua*,
+    <a href="https://huayile.github.io/">Yile Hua</a>*,
     <a href="https://www.cis.upenn.edu/~kostas/">Kostas Daniilidis</a>
     <br>
     <em>arXiv, 2026</em>
@@ -113,7 +122,7 @@
         /
         <a href="https://arxiv.org/abs/2611.34931">arXiv</a>
         /
-        <a href="dynmf2/#video">video</a></em>
+        <span style="color:#999">Github (coming soon)</span></em>
         <p></p>
     <p></p>
     <p style="font-style:italic">
@@ -159,8 +168,9 @@
     <br>
         <em><a href="omnihmr/">project page</a>
         /
-        <a href="omnihmr/#video">video</a>
-        <!-- TODO: add " / <a href=...>arXiv</a>" once posted --></em>
+        <span style="color:#999">arXiv (coming soon)</span>
+        /
+        <span style="color:#999">Github (coming soon)</span></em>
         <p></p>
     <p></p>
     <p style="font-style:italic">
@@ -206,7 +216,7 @@
         /
         <a href="https://arxiv.org/abs/2611.34914">arXiv</a>
         /
-        <a href="cairn/#video">video</a></em>
+        <span style="color:#999">Github (coming soon)</span></em>
         <p></p>
     <p></p>
     <p style="font-style:italic">
@@ -224,7 +234,7 @@
     <source src="images/dynmf.mp4" type="video/mp4">
     Your browser does not support the video tag.
     </video></div>
-      <img src='images/dynmf.jpg' width="160">
+      <img src='images/dynmf.jpg' width="160" class="fit" alt="DynMF trajectories on four dynamic scenes">
     </div>
     <script type="text/javascript">
       function difsurvey_start() {
@@ -270,7 +280,7 @@
     <source src="images/slr.jpg" >
     Your browser does not support the video tag.
     </video></div>
-      <img src='images/slr.jpg' width="180">
+      <img src='images/slr.jpg' width="180" class="fit">
     </div>
   </td>
   <td style="padding:20px;width:75%;vertical-align:middle">
@@ -302,7 +312,7 @@
     <source src="images/icassp2.png" >
     Your browser does not support the video tag.
     </video></div>
-      <img src='images/icassp2.png' width="180">
+      <img src='images/icassp2.png' width="180" class="fit">
     </div>
   </td>
   <td style="padding:20px;width:75%;vertical-align:middle">
@@ -337,7 +347,7 @@
     <source src="images/eusipco.png" >
     Your browser does not support the video tag.
     </video></div>
-      <img src='images/eusipco.png' width="180">
+      <img src='images/eusipco.png' width="180" class="fit">
     </div>
   </td>
   <td style="padding:20px;width:75%;vertical-align:middle">

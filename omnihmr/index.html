@@ -20,6 +20,27 @@
 
     <title>OmniHMR: Non-parametric Human Mesh Recovery across Ages and Anatomies</title>
     <meta name="description" content="OmniHMR: one human mesh recovery model for infants, children, adults and people with limb loss, predicting mesh vertices instead of body-model parameters.">
+    <link rel="canonical" href="https://agelosk.github.io/omnihmr/">
+
+    <!-- Google Scholar (TODO: add citation_arxiv_id and citation_pdf_url once the paper is on arXiv) -->
+    <meta name="citation_title" content="OmniHMR: Non-parametric Human Mesh Recovery across Ages and Anatomies">
+    <meta name="citation_author" content="Kratimenos, Agelos">
+    <meta name="citation_author" content="Chatzichristodoulou, Georgios">
+    <meta name="citation_author" content="Wang, Yufu">
+    <meta name="citation_author" content="Maragos, Petros">
+    <meta name="citation_author" content="Daniilidis, Kostas">
+    <meta name="citation_publication_date" content="2026">
+    <script type="application/ld+json">
+    {"@context": "https://schema.org", "@type": "ScholarlyArticle",
+     "headline": "OmniHMR: Non-parametric Human Mesh Recovery across Ages and Anatomies",
+     "url": "https://agelosk.github.io/omnihmr/", "datePublished": "2026",
+     "image": "https://agelosk.github.io/omnihmr/img/teaser_t1v2.jpg",
+     "author": [{"@type": "Person", "name": "Agelos Kratimenos", "url": "https://agelosk.github.io/"},
+                {"@type": "Person", "name": "Georgios Chatzichristodoulou"},
+                {"@type": "Person", "name": "Yufu Wang", "url": "https://yufu-wang.github.io/"},
+                {"@type": "Person", "name": "Petros Maragos", "url": "https://robotics.ntua.gr/members/maragos/"},
+                {"@type": "Person", "name": "Kostas Daniilidis", "url": "https://www.cis.upenn.edu/~kostas/"}]}
+    </script>
 
     <!--FACEBOOK-->
     <meta property="og:image" content="https://agelosk.github.io/omnihmr/img/teaser_t1v2.jpg">
@@ -158,167 +179,168 @@
             </div>
         </div>
 
-        <!-- Training data -->
-        <div class="row">
-            <div class="col-md-8 col-md-offset-2">
-                <h3>Training data for every age</h3>
+        <!-- Interactive results (built from the supplementary's qualitative pages: img/results/results.json) -->
+        <div class="row" id="results">
+            <div class="col-md-10 col-md-offset-1">
+                <h3>Results</h3>
                 <p class="text-justify">
-                    Existing training sets have few bodies below 1.20&nbsp;m, and photographed minors are often labelled with
-                    adult-sized fits. We remove those, re-fit children's annotations at their true heights, render infants and
-                    young children, and simulate limb loss.
+                    Pick who is in the picture, then an example. Drag across the 3D view to compare a baseline (left) with
+                    OmniHMR (right); the buttons below it choose the baseline. Every method gets the same boxes and camera,
+                    and each example is drawn at one metric scale, so sizes compare directly.
                 </p>
-                <div class="row">
-                    <div class="col-sm-6">
-                        <img src="img/heights.png" class="img-responsive center-block" alt="Training people by height">
-                        <p class="text-justify caption small">
-                            <b>Training people by height</b> (log scale). Top: photographed minors with adult fits sit at adult
-                            heights, so we remove them and re-fit some at their true heights. Bottom: besides Anny-One's shrunken
-                            adults, few rendered bodies are below 1.20&nbsp;m, and ours fill that range.
-                        </p>
-                    </div>
-                    <div class="col-sm-6">
-                        <div class="renders">
-                            <figure><img src="img/r_infant_lying.jpg" alt="Rendered infant lying"><figcaption>(a) lying</figcaption></figure>
-                            <figure><img src="img/r_infant_held.jpg" alt="Rendered infant carried by an adult"><figcaption>(b) carried</figcaption></figure>
-                            <figure><img src="img/r_child_handhold.jpg" alt="Rendered child holding an adult's hand"><figcaption>(c) holding a hand</figcaption></figure>
+                <div class="pop-picker" id="pop-picker" role="tablist"></div>
+                <div class="ex-picker" id="ex-picker"></div>
+                <p class="ex-title" id="ex-title"></p>
+                <div class="ex-view">
+                    <figure class="ex-input">
+                        <img id="ex-input" alt="Input image">
+                        <figcaption>Input</figcaption>
+                    </figure>
+                    <div class="ex-compare">
+                        <div class="wipe" id="wipe-cam" tabindex="0" role="slider" aria-label="Compare the baseline with OmniHMR"
+                             aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+                            <img class="wipe-ours" alt="OmniHMR">
+                            <div class="wipe-base"><img alt="Baseline"></div>
+                            <div class="wipe-handle"></div>
+                            <span class="wipe-label left"></span>
+                            <span class="wipe-label right"></span>
                         </div>
-                        <p class="text-justify caption small">
-                            <b>Rendered children.</b> SMIL infants (a, b) and a kid-template child (c), each at a WHO height for
-                            its age, in a SMIL-prior pose (a) or with an unlabelled adult (b, c).
-                        </p>
+                        <div class="wipe side" id="wipe-side">
+                            <img class="wipe-ours" alt="OmniHMR, side view">
+                            <div class="wipe-base"><img alt="Baseline, side view"></div>
+                            <div class="wipe-handle"></div>
+                            <span class="wipe-tag">side view</span>
+                        </div>
+                        <div class="base-picker" id="base-picker"></div>
                     </div>
                 </div>
+                <p class="text-justify caption small" id="ex-note"></p>
             </div>
         </div>
 
-        <!-- Results across ages -->
-        <div class="row">
-            <div class="col-md-10 col-md-offset-1">
-                <h3>From infants to adults</h3>
-                <img src="img/qual_gt.jpg" class="img-responsive center-block" alt="Test sets with 3D ground truth, from infants to adults">
-            </div>
-            <div class="col-md-8 col-md-offset-2">
-                <p class="text-justify caption">
-                    <b>Test sets with 3D ground truth, from infants to adults</b> (selected frames; MINI-RGBD renders real infant
-                    motion). Each method's people are drawn where it placed them, seen from the camera at one metric scale per
-                    row. Numbers: this frame's size relative to the ground truth (infant, toddler) and MPJPE in mm (adults).
-                </p>
-            </div>
-            <div class="col-md-10 col-md-offset-1">
-                <div class="table-scroll">
-                    <table class="table table-condensed results-table">
-                        <thead>
-                            <tr>
-                                <th rowspan="3">Method</th>
-                                <th colspan="2" class="group">Infants</th>
-                                <th colspan="2" class="group">Toddlers</th>
-                                <th colspan="3" class="group">2D photographs</th>
-                                <th colspan="9" class="group">Adults</th>
-                            </tr>
-                            <tr>
-                                <th colspan="2" class="group">MINI-RGBD</th>
-                                <th colspan="2" class="group">Panoptic</th>
-                                <th colspan="2" class="group">Rel. Human</th>
-                                <th class="group">SyRIP</th>
-                                <th colspan="3" class="group">3DPW</th>
-                                <th colspan="3" class="group">EMDB</th>
-                                <th colspan="3" class="group">RICH</th>
-                            </tr>
-                            <tr>
-                                <th>MPJPE&darr;</th><th>size</th>
-                                <th>MPJPE&darr;</th><th>size</th>
-                                <th>PCDR&uarr;</th><th>PCKh&uarr;</th><th>PCK&uarr;</th>
-                                <th>MPJPE&darr;</th><th>PA&darr;</th><th>PVE&darr;</th>
-                                <th>MPJPE&darr;</th><th>PA&darr;</th><th>PVE&darr;</th>
-                                <th>MPJPE&darr;</th><th>PA&darr;</th><th>PVE&darr;</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr><td>SAM 3D Body</td><td>276.1</td><td>2.66</td><td>205.5</td><td>1.76</td><td>64.1</td><td><b>80.9</b></td><td>71.5</td><td>54.8<sup>&dagger;</sup></td><td>33.8</td><td>63.6</td><td><b>61.7</b></td><td><b>38.2</b></td><td><b>72.5</b></td><td>53.7</td><td>30.9</td><td>60.3</td></tr>
-                            <tr><td>NLF</td><td>153.7</td><td>2.11</td><td>[34.3]<sup>&Dagger;</sup></td><td>[0.99]</td><td>66.4</td><td>80.2</td><td>66.3</td><td>54.9<sup>&dagger;</sup></td><td>33.6</td><td>63.7</td><td>68.4</td><td>40.9</td><td>80.6</td><td><b>51.0</b><sup>&dagger;</sup></td><td><b>28.7</b></td><td><b>58.2</b></td></tr>
-                            <tr><td>BEV</td><td>205.6</td><td>2.46</td><td>173.7</td><td>1.52</td><td><b>68.5</b></td><td>71.2</td><td>23.5</td><td>90.2</td><td>55.1</td><td>106.1</td><td>103.7</td><td>70.7</td><td>122.7</td><td>110.8</td><td>64.0</td><td>125.1</td></tr>
-                            <tr><td>Multi-HMR+Anny</td><td>220.8</td><td>2.61</td><td>166.0</td><td>1.62</td><td>59.4</td><td>69.6</td><td>29.7</td><td>71.5</td><td>41.8</td><td>83.2</td><td>71.5</td><td>48.5</td><td>83.4</td><td>80.5</td><td>49.6</td><td>90.5</td></tr>
-                            <tr><td>Anny-Fit</td><td>119.7</td><td>1.81</td><td>101.1</td><td>1.26</td><td>64.4</td><td>69.9</td><td>69.8</td><td>71.4</td><td>41.8</td><td>83.4</td><td>79.4</td><td>49.9</td><td>92.0</td><td>85.4</td><td>51.1</td><td>95.4</td></tr>
-                            <tr class="ours"><td><b>OmniHMR</b></td><td><b>16.0</b></td><td><b>1.00</b></td><td><b>80.1</b></td><td><b>1.22</b></td><td>63.9</td><td>79.3</td><td><b>80.1</b></td><td><b>50.9</b><sup>&dagger;</sup></td><td><b>32.0</b></td><td><b>59.6</b></td><td>70.2</td><td>39.0</td><td>81.7</td><td>51.9</td><td>31.9</td><td>59.6</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-            <div class="col-md-8 col-md-offset-2">
-                <p class="text-justify caption small">
-                    <b>Results on every population.</b> Errors in mm; size is predicted over true size; PCDR, PCKh and PCK in %.
-                    Every method we run gets the same boxes and MoGe-2 intrinsics, except Anny-Fit. SAM&nbsp;3D&nbsp;Body's and
-                    NLF's adult and Multi-HMR+Anny's 3DPW and EMDB numbers are published. Best in bold;
-                    <sup>&dagger;</sup>trained on the training split; <sup>&Dagger;</sup>trained on these test sequences.
-                </p>
-            </div>
-        </div>
+        <script>
+        (function () {
+            var NOTES = {
+                infants: 'Numbers: the infant’s size relative to the ground truth (1.00× is right). MINI-RGBD renders real infant motion with 3D ground truth; SyRIP photographs have no 3D labels, so no number.',
+                children: 'Numbers: the toddler’s size relative to the ground truth (CMU Panoptic) or the correctly ordered depth pairs (Relative Human). † trained on Relative Human train; ‡ NLF was trained on these Panoptic test sequences.',
+                adults: 'Numbers: MPJPE in mm on the benchmark’s joints. † trained on that benchmark’s training split.',
+                limb: 'OmniHMR in limb-loss mode removes only the missing limbs; SAM 3D Body adds them back and AJAHR sometimes cuts intact ones. Prostheses are not rendered; RSP3D bystanders are blurred.',
+                wild: 'Numbers: the youngest child’s predicted height and, in brackets, its ratio to the WHO median for the age estimated from the photograph: a plausibility check, not 3D ground truth.'
+            };
+            var data, page, ex, base, pos = 50;
+            var $ = function (id) { return document.getElementById(id); };
+            var cam = $('wipe-cam'), side = $('wipe-side');
 
-        <!-- Limb loss -->
-        <div class="row">
-            <div class="col-md-8 col-md-offset-2">
-                <h3>Limb loss</h3>
-                <div class="row">
-                    <div class="col-sm-7">
-                        <img src="img/qual_limb.jpg" class="img-responsive center-block" alt="Limb loss: SAM 3D Body, AJAHR and OmniHMR">
-                    </div>
-                    <div class="col-sm-5">
-                        <p class="text-justify caption">
-                            <b>Limb loss.</b> Selected RSP3D frames and photos, seen from the camera. SAM&nbsp;3D&nbsp;Body adds
-                            missing limbs, AJAHR often cuts intact ones; OmniHMR removes only the missing ones.
-                        </p>
-                        <p class="text-justify">
-                            A missing limb is decided per image: Stage&nbsp;1 flags it, and its vertices are simply left out of
-                            the mesh.
-                        </p>
-                    </div>
-                </div>
-                <div class="table-scroll">
-                    <table class="table table-condensed results-table">
-                        <thead>
-                            <tr>
-                                <th rowspan="3">Method</th>
-                                <th colspan="8" class="group">LimbLoss, per limb</th>
-                                <th colspan="2" class="group">RSP3D, per frame</th>
-                            </tr>
-                            <tr>
-                                <th colspan="4" class="group">arms</th>
-                                <th colspan="4" class="group">legs</th>
-                                <th colspan="2" class="group">legs</th>
-                            </tr>
-                            <tr>
-                                <th>found&uarr;</th><th>level&uarr;</th><th>false&darr;</th><th>AUC&uarr;</th>
-                                <th>found&uarr;</th><th>level&uarr;</th><th>false&darr;</th><th>AUC&uarr;</th>
-                                <th>found&uarr;</th><th>false&darr;</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr><td>AJAHR</td><td>33.3</td><td>&ndash;</td><td>8.4</td><td>.81</td><td>48.8</td><td>&ndash;</td><td>37.2</td><td>.58</td><td>51.9</td><td>51.0</td></tr>
-                            <tr class="ours"><td><b>OmniHMR</b></td><td><b>98.1</b></td><td>79.6</td><td><b>4.7</b></td><td><b>.991</b></td><td><b>100.0</b></td><td>89.1</td><td><b>16.2</b></td><td><b>.999</b></td><td><b>100.0</b></td><td><b>33.1</b></td></tr>
-                        </tbody>
-                    </table>
-                </div>
-                <p class="text-justify caption small">
-                    Missing limbs found, cut at the right level, intact ones cut (false), in %, AUROC; &ndash;: undefined.
-                </p>
-            </div>
-        </div>
+            function button(parent, label, onClick, cls) {
+                var b = document.createElement('button');
+                b.type = 'button';
+                if (cls) b.className = cls;
+                if (typeof label === 'string') b.textContent = label; else b.appendChild(label);
+                b.addEventListener('click', onClick);
+                parent.appendChild(b);
+                return b;
+            }
+            function setActive(parent, el) {
+                Array.prototype.forEach.call(parent.children, function (c) {
+                    c.classList.toggle('active', c === el);
+                    c.setAttribute('aria-pressed', c === el ? 'true' : 'false');
+                });
+            }
+            function setPos(p) {
+                pos = Math.max(0, Math.min(100, p));
+                [cam, side].forEach(function (w) {
+                    w.querySelector('.wipe-base').style.clipPath = 'inset(0 ' + (100 - pos) + '% 0 0)';
+                    w.querySelector('.wipe-handle').style.left = pos + '%';
+                });
+                cam.setAttribute('aria-valuenow', Math.round(pos));
+            }
+            function label(m) { return m.name + (m.num ? '  ' + m.num : ''); }
+            function showBase(m, btn) {
+                base = m;
+                var ours = ex.methods.filter(function (x) { return x.key === 'child_feat'; })[0];
+                cam.querySelector('.wipe-ours').src = 'img/results/' + ours.img;
+                cam.querySelector('.wipe-base img').src = 'img/results/' + m.img;
+                cam.querySelector('.wipe-label.left').textContent = label(m);
+                cam.querySelector('.wipe-label.right').textContent = label(ours);
+                cam.querySelector('.wipe-label.right').classList.toggle('best', !!ours.best);
+                cam.querySelector('.wipe-label.left').classList.toggle('best', !!m.best);
+                cam.style.aspectRatio = ours.wh[0] + ' / ' + ours.wh[1];
+                // at most ~60% of the screen tall, so an example fits on screen with its picker
+                var maxH = Math.max(320, Math.min(560, window.innerHeight * 0.6));
+                cam.style.maxWidth = Math.round(maxH * ours.wh[0] / ours.wh[1]) + 'px';
+                side.style.maxWidth = cam.style.maxWidth;
+                if (ours.side && m.side) {
+                    side.style.display = '';
+                    side.style.aspectRatio = ours.side_wh[0] + ' / ' + ours.side_wh[1];
+                    side.querySelector('.wipe-ours').src = 'img/results/' + ours.side;
+                    side.querySelector('.wipe-base img').src = 'img/results/' + m.side;
+                } else {
+                    side.style.display = 'none';
+                }
+                setActive($('base-picker'), btn);
+                setPos(pos);
+            }
+            function showExample(e, btn) {
+                ex = e;
+                setActive($('ex-picker'), btn);
+                $('ex-title').innerHTML = '';
+                var b = document.createElement('b'); b.textContent = e.title;
+                $('ex-title').appendChild(b);
+                $('ex-title').appendChild(document.createTextNode(' ' + e.sub));
+                $('ex-input').src = 'img/results/' + e.input;
+                var bp = $('base-picker'); bp.innerHTML = '';
+                var others = e.methods.filter(function (m) { return m.key !== 'child_feat'; });
+                var first = null, keep = null;
+                others.forEach(function (m) {
+                    var bb = button(bp, m.name, function () { showBase(m, bb); });
+                    if (!first && m.key !== 'gt') first = [m, bb];
+                    if (base && m.key === base.key) keep = [m, bb];
+                });
+                var pick = keep || first || [others[0], bp.children[0]];
+                showBase(pick[0], pick[1]);
+            }
+            function showPage(p, btn) {
+                page = p;
+                setActive($('pop-picker'), btn);
+                var ep = $('ex-picker'); ep.innerHTML = '';
+                p.examples.forEach(function (e, i) {
+                    var img = document.createElement('img');
+                    img.src = 'img/results/' + e.input; img.alt = e.title + ', ' + e.sub;
+                    var bb = button(ep, img, function () { showExample(e, bb); });
+                    bb.title = e.title + ': ' + e.sub;
+                    if (i === 0) showExample(e, bb);
+                });
+                $('ex-note').textContent = NOTES[p.page] || '';
+            }
 
-        <!-- In the wild -->
-        <div class="row">
-            <div class="col-md-10 col-md-offset-1">
-                <h3>Photographs</h3>
-                <img src="img/qual_wild.jpg" class="img-responsive center-block" alt="Children in photographs, OmniHMR and baselines">
-            </div>
-            <div class="col-md-8 col-md-offset-2">
-                <p class="text-justify caption">
-                    <b>Photographs.</b> Selected photos where OmniHMR comes closest to the usual size for the child's age. Same
-                    boxes and MoGe-2 intrinsics for every method, seen from the photo's camera at one metric scale. Numbers: the
-                    youngest child's height and, in brackets, its ratio to the WHO median for the age estimated from the photo, a
-                    plausibility check, since our child re-fits follow these charts.
-                </p>
-            </div>
-        </div>
+            function drag(w) {
+                function at(ev) {
+                    var r = w.getBoundingClientRect();
+                    setPos((ev.clientX - r.left) / r.width * 100);
+                }
+                var down = false;
+                w.addEventListener('pointerdown', function (ev) { down = true; w.setPointerCapture(ev.pointerId); at(ev); });
+                w.addEventListener('pointermove', function (ev) { if (down || ev.pointerType === 'mouse') at(ev); });
+                w.addEventListener('pointerup', function () { down = false; });
+                w.addEventListener('pointercancel', function () { down = false; });
+            }
+            drag(cam); drag(side);
+            cam.addEventListener('keydown', function (ev) {
+                if (ev.key === 'ArrowLeft') { setPos(pos - 5); ev.preventDefault(); }
+                if (ev.key === 'ArrowRight') { setPos(pos + 5); ev.preventDefault(); }
+            });
+
+            fetch('img/results/results.json').then(function (r) { return r.json(); }).then(function (d) {
+                data = d;
+                var pp = $('pop-picker');
+                d.forEach(function (p, i) {
+                    var bb = button(pp, p.title, function () { showPage(p, bb); });
+                    bb.setAttribute('role', 'tab');
+                    if (i === 0) showPage(p, bb);
+                });
+            });
+        })();
+        </script>
 
         <!-- Citation -->
         <div class="row">

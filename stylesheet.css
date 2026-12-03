@@ -110,18 +110,30 @@ h2 {
 }
 
 .one {
-  width: 160px;
-  height: 160px;
+  width: 200px;
+  height: 125px;
   position: relative;
 }
 
 .two {
-  width: 160px;
-  height: 160px;
+  width: 200px;
+  height: 125px;
   position: absolute;
   transition: opacity .2s ease-in-out;
   -moz-transition: opacity .2s ease-in-out;
   -webkit-transition: opacity .2s ease-in-out;
+}
+
+/* 16:10 paper previews: fill the box; .fit keeps a whole figure visible instead */
+.one img, .one video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.one img.fit {
+  object-fit: contain;
 }
 
 .fade {

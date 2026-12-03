@@ -18,7 +18,7 @@ h3 { margin-top: 36px; }
 
 video.full { width: 100%; display: block; background: #000; }
 
-/* Results: scene picker + three portrait videos */
+/* Scene pickers (rollouts, real robot): thumbnail buttons + two synced clips, pi0.5 alone | pi0.5 + Cairn */
 .scene-picker { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 14px; }
 .scene-picker button {
     border: 2px solid transparent; border-radius: 6px; padding: 0; background: none; cursor: pointer;
@@ -27,40 +27,20 @@ video.full { width: 100%; display: block; background: #000; }
 .scene-picker button img { width: 100%; height: 72px; object-fit: cover; border-radius: 4px; display: block; margin-bottom: 2px; }
 .scene-picker button.active { border-color: #337ab7; color: #000; font-weight: bold; }
 .scene-picker button:focus-visible { outline: 2px solid #337ab7; outline-offset: 2px; }
-.scene-videos { display: flex; gap: 8px; align-items: flex-end; max-width: 860px; margin: 0 auto; }
-.scene-videos figure { flex: 1 1 0; margin: 0; min-width: 0; }
-.scene-videos video { width: 100%; height: auto; display: block; background: #eee; }
-.scene-videos figcaption { text-align: center; font-size: 13px; color: #444; margin-top: 4px; }
-
-.results-table { font-size: 13px; margin-top: 14px; margin-bottom: 0; }
-.results-table th, .results-table td { text-align: center; white-space: nowrap; }
-.results-table th:first-child, .results-table td:first-child { text-align: left; }
-.results-table th.group { border-bottom: 1px solid #ccc; }
-.results-table tr.ours { background: #f2f7fc; }
+.scene-picker.wide button { width: 100px; }
+.scene-picker.wide button img { height: 56px; }
+.pair-videos { display: flex; gap: 8px; }
+.pair-videos figure { flex: 1 1 0; margin: 0; min-width: 0; }
+.pair-videos video { width: 100%; height: auto; aspect-ratio: 16 / 9; display: block; background: #e8e8e8; cursor: pointer; }
+.pair-videos.real video { aspect-ratio: 640 / 556; }
+.pair-videos figcaption { text-align: center; font-size: 14px; color: #333; margin-top: 4px; }
+.pair-videos .mark { display: inline-block; color: #fff; font-size: 12px; line-height: 1.5; padding: 0 5px; border-radius: 3px; margin-left: 3px; }
+.pair-videos .fail .mark { background: #a31515; }
+.pair-videos .ok .mark { background: #2e7d32; }
+.scene-caption { color: #444; margin: 8px 0 0; min-height: 2.9em; }
+.play-row { margin: 6px 0 0; }
 
 .teaser-img { margin-top: 28px; }
-
-/* Rollout clips (alone | steered, already side by side inside each clip) */
-.rollouts { display: flex; flex-direction: column; gap: 18px; margin-top: 10px; }
-.rollouts figure { margin: 0; }
-.rollouts video { width: 100%; height: auto; display: block; background: #0d1117; }
-.rollouts figcaption { font-size: 14px; color: #444; margin-top: 6px; }
-
-/* Real robot 2x2 */
-.real-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 8px; margin-top: 12px; }
-.real-head { text-align: center; font-weight: bold; }
-.real-task { grid-column: 1 / -1; text-align: center; font-weight: bold; margin-top: 6px; }
-.real-grid figure { margin: 0; position: relative; border: 2px solid; }
-.real-grid figure.fail { border-color: #a31515; }
-.real-grid figure.ok { border-color: #2e7d32; }
-.real-grid figure img { width: 100%; height: auto; display: block; }
-.real-grid figure span { position: absolute; top: 0; left: 0; color: #fff; font-size: 13px; padding: 0 6px; }
-.real-grid figure.fail span { background: #a31515; }
-.real-grid figure.ok span { background: #2e7d32; }
-
-.results-table tr.block td { text-align: left; color: #555; background: #fafafa; }
-.results-table td.sub { padding-left: 18px !important; }
-.narrow-table { max-width: 520px; margin-left: auto; margin-right: auto; }
 
 .bibtex { font-size: 12px; white-space: pre-wrap; word-break: break-word; }
 .footer { margin-top: 30px; }
@@ -76,6 +56,6 @@ video.full { width: 100%; display: block; background: #000; }
     .text-justify { text-align: left; }
     .teaser { flex-direction: column; align-items: stretch; }
     .teaser figure { flex: none !important; }
-    .scene-videos figcaption { font-size: 11px; }
+    .pair-videos { flex-direction: column; gap: 10px; }
     .authors { font-size: 16px; }
 }

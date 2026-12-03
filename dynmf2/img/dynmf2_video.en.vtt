@@ -1,0 +1,563 @@
+WEBVTT
+
+1
+00:00:00.850 --> 00:00:05.607
+We present DynMF2, which models a single
+video with a handful of rigid motions,
+
+2
+00:00:05.807 --> 00:00:09.800
+each Gaussian following
+exactly one, without masks.
+
+3
+00:00:10.850 --> 00:00:14.110
+Recent methods let every Gaussian
+blend a few shared motions.
+
+4
+00:00:14.310 --> 00:00:17.360
+But a blend of rigid motions is not rigid.
+
+5
+00:00:19.650 --> 00:00:22.130
+So a wrong motion can
+still fit the input view.
+
+6
+00:00:22.330 --> 00:00:27.080
+Only a new viewpoint shows the error,
+as here for Shape of Motion and MoSca.
+
+7
+00:00:29.550 --> 00:00:31.760
+DynMF2's new view stays sharp.
+
+8
+00:00:33.150 --> 00:00:37.390
+Most methods must also be told what
+moves, by masks from user clicks or by a
+
+9
+00:00:37.590 --> 00:00:39.090
+threshold.
+
+10
+00:00:42.150 --> 00:00:45.250
+Anything that moves outside
+the mask is treated as static.
+
+11
+00:00:45.450 --> 00:00:49.520
+In Shape of Motion's result, the
+walker behind the truck is lost.
+
+12
+00:00:52.150 --> 00:00:55.234
+Instead, DynMF2 starts
+from 3D trajectories:
+
+13
+00:00:55.434 --> 00:00:58.361
+point tracks lifted with
+depth and the given cameras,
+
+14
+00:00:58.561 --> 00:01:00.061
+with no masks.
+
+15
+00:01:01.150 --> 00:01:04.160
+K-means gives a first grouping,
+which splits the background.
+
+16
+00:01:05.090 --> 00:01:08.680
+Expectation-Maximization,
+EM, refines it in two steps.
+
+17
+00:01:09.150 --> 00:01:11.610
+The M-step fits one rigid
+motion to each group:
+
+18
+00:01:11.810 --> 00:01:15.990
+at every frame, the rotation and
+translation that best carry its points
+
+19
+00:01:16.190 --> 00:01:19.160
+from one reference frame,
+the canonical frame.
+
+20
+00:01:20.650 --> 00:01:23.310
+This group mixes the truck
+with static points behind it,
+
+21
+00:01:23.510 --> 00:01:26.780
+so the group's single motion
+carries them off with the truck.
+
+22
+00:01:30.650 --> 00:01:33.440
+Every motion is fitted
+this way, in closed form.
+
+23
+00:01:37.650 --> 00:01:40.490
+The E-step then tests each
+point against every motion.
+
+24
+00:01:40.690 --> 00:01:43.060
+This car point was grouped with the road.
+
+25
+00:01:43.260 --> 00:01:47.870
+Each motion predicts the point's track,
+and the lowest error over all frames wins:
+
+26
+00:01:48.070 --> 00:01:53.130
+here the car's motion, at
+4.9 against the road's 46.7.
+
+27
+00:01:56.310 --> 00:02:00.510
+The static point now leaves the truck's
+group, and every trajectory moves to its
+
+28
+00:02:00.710 --> 00:02:02.210
+lowest-error motion.
+
+29
+00:02:03.350 --> 00:02:06.050
+The two steps alternate
+until no assignment changes.
+
+30
+00:02:06.250 --> 00:02:09.930
+Neither can raise the total
+error, so EM converges,
+
+31
+00:02:10.130 --> 00:02:12.360
+here after 17 iterations.
+
+32
+00:02:13.150 --> 00:02:16.730
+The background is simply one more
+rigid motion, the motion of the camera,
+
+33
+00:02:16.930 --> 00:02:18.740
+so no mask is needed.
+
+34
+00:02:21.150 --> 00:02:22.890
+The assignments already segment the scene:
+
+35
+00:02:23.090 --> 00:02:25.610
+the truck, the car and a distant walker.
+
+36
+00:02:25.810 --> 00:02:28.520
+What moves was never decided in advance.
+
+37
+00:02:30.650 --> 00:02:32.210
+EM holds two things fixed:
+
+38
+00:02:32.410 --> 00:02:34.410
+the set of points and
+the number of motions.
+
+39
+00:02:34.610 --> 00:02:36.700
+Three tools revise them.
+
+40
+00:02:39.750 --> 00:02:42.670
+EM can give one motion to two
+parts that move differently,
+
+41
+00:02:42.870 --> 00:02:44.480
+like the teddy's legs.
+
+42
+00:02:45.050 --> 00:02:47.810
+Split divides one motion
+into two when two fit better,
+
+43
+00:02:48.010 --> 00:02:54.760
+beyond noise: here by 0.76 pixels,
+against a noise level of 0.09.
+
+44
+00:02:56.150 --> 00:02:59.900
+Now each leg has its own motion,
+and stays sharp when one is lifted.
+
+45
+00:03:02.050 --> 00:03:03.550
+Merge works the other way.
+
+46
+00:03:03.750 --> 00:03:07.230
+The given cameras decide which
+motions belong to the background,
+
+47
+00:03:07.430 --> 00:03:09.420
+and those fold into one.
+
+48
+00:03:11.950 --> 00:03:15.050
+Two moving parts merge when
+one motion explains both.
+
+49
+00:03:15.250 --> 00:03:19.350
+Fitted together, the errors of the truck
+and its cab rise by less than the noise
+
+50
+00:03:19.550 --> 00:03:21.120
+bound, so they merge.
+
+51
+00:03:25.650 --> 00:03:27.270
+Requery adds what the tracker missed.
+
+52
+00:03:27.470 --> 00:03:31.590
+Where a first rendering disagrees with
+the video, as on these raised arms,
+
+53
+00:03:31.790 --> 00:03:33.290
+new points are tracked.
+
+54
+00:03:36.350 --> 00:03:39.030
+A new point joins an
+existing motion if it fits.
+
+55
+00:03:39.230 --> 00:03:41.970
+Points that no motion accepts
+get motions of their own:
+
+56
+00:03:42.170 --> 00:03:43.860
+here, the arms.
+
+57
+00:03:46.250 --> 00:03:48.990
+For training, every point
+becomes one 3D Gaussian,
+
+58
+00:03:49.190 --> 00:03:51.420
+which moves with its point's motion.
+
+59
+00:03:55.450 --> 00:03:58.530
+Training refines the motions,
+but never the assignment:
+
+60
+00:03:58.730 --> 00:04:02.320
+each Gaussian follows exactly
+one motion, never a blend.
+
+61
+00:04:08.750 --> 00:04:10.790
+At first the Gaussians are blurry blobs.
+
+62
+00:04:10.990 --> 00:04:12.650
+Training sharpens them gradually:
+
+63
+00:04:12.850 --> 00:04:15.530
+the facade, then the truck,
+then the car behind it,
+
+64
+00:04:15.730 --> 00:04:17.580
+over 500 epochs.
+
+65
+00:04:17.950 --> 00:04:21.320
+Each colour is one rigid motion,
+and blue is the background.
+
+66
+00:04:23.150 --> 00:04:26.450
+No mask pointed them out, yet the
+cars get motions of their own,
+
+67
+00:04:26.650 --> 00:04:28.680
+and so does a distant walker.
+
+68
+00:04:33.283 --> 00:04:34.988
+Next, results from held-out cameras:
+
+69
+00:04:35.188 --> 00:04:39.213
+ground truth, DynMF2,
+Shape of Motion and MoSca.
+
+70
+00:04:40.883 --> 00:04:42.680
+At the door, people walk and wait.
+
+71
+00:04:42.880 --> 00:04:48.093
+DynMF2 keeps them, while in Shape of
+Motion and MoSca the sidewalk is empty.
+
+72
+00:04:49.983 --> 00:04:53.806
+As the truck drives across, DynMF2
+and Shape of Motion keep it sharp,
+
+73
+00:04:54.006 --> 00:04:55.993
+while MoSca smears it.
+
+74
+00:05:00.283 --> 00:05:02.807
+Far on the left, a man
+walks behind the bicycle.
+
+75
+00:05:03.007 --> 00:05:05.393
+Only DynMF2 shows him.
+
+76
+00:05:08.483 --> 00:05:10.183
+On the right, a white car drives in.
+
+77
+00:05:10.383 --> 00:05:14.163
+Shape of Motion never draws it,
+and its black car stays frozen.
+
+78
+00:05:14.363 --> 00:05:15.893
+MoSca doubles both.
+
+79
+00:05:18.183 --> 00:05:20.102
+Two more people stand by the black car.
+
+80
+00:05:20.302 --> 00:05:23.293
+Again, only DynMF2 draws them.
+
+81
+00:05:26.883 --> 00:05:30.209
+In Umbrella, swaying grass is
+hard to outline with a mask.
+
+82
+00:05:30.409 --> 00:05:34.353
+DynMF2 gives it motions of
+its own, and keeps its plumes.
+
+83
+00:05:36.683 --> 00:05:40.863
+On teddy, split gave each leg a motion,
+so the legs stay sharp where the baselines
+
+84
+00:05:41.063 --> 00:05:42.563
+blur them.
+
+85
+00:05:44.733 --> 00:05:47.050
+In Skating, a woman walks
+out from behind a pillar,
+
+86
+00:05:47.250 --> 00:05:53.143
+small and far away. DynMF2 renders her,
+and the baselines show a bare wall.
+
+87
+00:05:55.483 --> 00:06:00.113
+DynMF2 keeps the block sharp and in
+place, where both baselines smear it.
+
+88
+00:06:03.783 --> 00:06:11.503
+DynMF2 reaches a PSNR of 18.05
+decibels on iPhone and 23.83 on NVIDIA,
+
+89
+00:06:11.703 --> 00:06:18.233
+against 16.79 and 23.46 for the
+best methods that need masks.
+
+90
+00:06:21.783 --> 00:06:26.293
+The same model gives 3D tracks for free,
+since each point moves with its motion.
+
+91
+00:06:27.083 --> 00:06:29.503
+On paper-windmill, the blades'
+points share one motion,
+
+92
+00:06:29.703 --> 00:06:31.853
+and their tracks close into circles.
+
+93
+00:06:34.583 --> 00:06:38.387
+On block, each dot is a method's
+prediction and each ring the annotated
+
+94
+00:06:38.587 --> 00:06:42.366
+keypoint. Nearly all of DynMF2's
+dots sit in their rings,
+
+95
+00:06:42.566 --> 00:06:46.153
+while those of Shape of
+Motion and MoSca often miss.
+
+96
+00:06:49.783 --> 00:06:52.521
+Spin is harder, and
+every method misses more.
+
+97
+00:06:52.721 --> 00:06:56.953
+DynMF2 misses least, with about
+half of Shape of Motion's error.
+
+98
+00:07:01.883 --> 00:07:07.165
+On the iPhone keypoints, DynMF2's
+3D error is 0.058 metres,
+
+99
+00:07:07.365 --> 00:07:12.233
+against 0.073 for MoSca,
+the closer baseline.
+
+100
+00:07:13.283 --> 00:07:15.301
+DynMF2 is never trained to segment.
+
+101
+00:07:15.501 --> 00:07:19.377
+Yet on this MOVi-F scene its
+motions pick out the moving objects,
+
+102
+00:07:19.577 --> 00:07:24.533
+as MoSE3 does. Segment Any
+Motion finds three of the seven.
+
+103
+00:07:26.283 --> 00:07:29.496
+Here, MoSE3 also colours
+a toy that never moves.
+
+104
+00:07:29.696 --> 00:07:32.453
+DynMF2 colours only what moves.
+
+105
+00:07:35.883 --> 00:07:39.503
+On two clips from iTACO, only the
+door of the washing machine turns,
+
+106
+00:07:39.703 --> 00:07:41.673
+then only the lid of the laptop.
+
+107
+00:07:41.883 --> 00:07:44.593
+DynMF2 colours just that part.
+
+108
+00:07:46.483 --> 00:07:53.547
+On MOVi-F, DynMF2 leads on ARI,
+0.775 against MoSE3's 0.743.
+
+109
+00:07:53.747 --> 00:08:00.553
+On mean IoU and on iTACO, MoSE3
+leads, as it is built for this task.
+
+110
+00:08:02.283 --> 00:08:05.083
+More of DynMF2's motions, one colour each.
+
+111
+00:08:05.283 --> 00:08:06.983
+Blue is always the background:
+
+112
+00:08:07.183 --> 00:08:08.733
+the motion of the camera.
+
+113
+00:08:12.283 --> 00:08:14.885
+With a phone held in the hand,
+everything moves on screen.
+
+114
+00:08:15.085 --> 00:08:17.865
+Yet only what moves in
+the scene is coloured:
+
+115
+00:08:18.065 --> 00:08:21.173
+the objects, and the hands
+and arms that move them.
+
+116
+00:08:22.883 --> 00:08:25.223
+Animals and people divide
+into the parts that move:
+
+117
+00:08:25.423 --> 00:08:29.773
+a dog's head, a cat's raised
+paw, the arms that hold a pillow.
+
+118
+00:08:31.883 --> 00:08:35.373
+On this bear, DynMF2 finds
+a few rigid motions by EM,
+
+119
+00:08:35.573 --> 00:08:38.673
+and each Gaussian follows exactly one.
+
+120
+00:08:38.883 --> 00:08:40.443
+No mask decides what moves:
+
+121
+00:08:40.643 --> 00:08:43.193
+it emerges from the
+rigid motions themselves.
+

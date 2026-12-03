@@ -1,0 +1,566 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:04.680
+We present Cairn. It keeps a
+vision-language-action model frozen and
+
+00:00:04.720 --> 00:00:07.980
+steers it along learned 3D routes
+of the object in its gripper.
+
+00:00:09.350 --> 00:00:13.650
+Here, π0.5 is asked to pick up the
+black bowl on the wooden cabinet
+
+00:00:13.690 --> 00:00:15.030
+and place it on the plate.
+
+00:00:15.680 --> 00:00:17.400
+In a layout it was
+trained on, it succeeds.
+
+00:00:19.650 --> 00:00:21.890
+Now only the plate and
+the ramekin trade places.
+
+00:00:27.770 --> 00:00:32.270
+π0.5 repeats its old motion and
+sets the bowl down on the ramekin,
+
+00:00:32.410 --> 00:00:33.810
+where the plate used to stand.
+
+00:00:34.520 --> 00:00:37.240
+It ties where objects go to
+the layouts it was trained on.
+
+00:00:38.940 --> 00:00:44.520
+Obstacles cause collisions too: here, π0.5
+carries the box straight into the pillar
+
+00:00:44.560 --> 00:00:46.640
+on its way to the basket, and drops it.
+
+00:00:51.340 --> 00:00:56.960
+π0.5 decides one short action chunk at a
+time, mostly from its two camera images.
+
+00:00:57.730 --> 00:01:00.770
+But a detour must be chosen
+before the obstacle is reached.
+
+00:01:02.220 --> 00:01:04.720
+The motor skill is in place,
+but the route is missing.
+
+00:01:05.400 --> 00:01:08.980
+Like the stones that mark a trail, Cairn
+marks the route of the held object,
+
+00:01:09.020 --> 00:01:10.780
+and leaves the moving to π0.5.
+
+00:01:13.160 --> 00:01:15.000
+So we plan the held object, not the robot.
+
+00:01:15.990 --> 00:01:18.230
+Each pose gives its position
+and its orientation,
+
+00:01:18.530 --> 00:01:20.510
+which decides how it fits the scene.
+
+00:01:22.900 --> 00:01:25.520
+A route is 20 such poses,
+starting at the grasp.
+
+00:01:27.600 --> 00:01:30.600
+The last pose is the placement,
+so the goal comes with the route.
+
+00:01:31.890 --> 00:01:35.330
+Each point of the box leaves a track
+as it turns upright past the pillar.
+
+00:01:38.210 --> 00:01:41.650
+A learned prior, a small 3D
+specialist, proposes these routes.
+
+00:01:42.360 --> 00:01:45.140
+It reads point clouds of the
+scene and of the held object,
+
+00:01:45.400 --> 00:01:47.960
+along with its pose at the
+grasp and the instruction.
+
+00:01:49.890 --> 00:01:53.510
+It starts from noise and, in ten steps,
+moves the waypoints into a route,
+
+00:01:53.650 --> 00:01:55.350
+while the first stays at the grasp.
+
+00:01:57.430 --> 00:01:59.990
+Samples of the same scene can
+take different valid routes,
+
+00:02:00.170 --> 00:02:01.970
+beside the pillar or over it.
+
+00:02:03.730 --> 00:02:07.410
+Next, the architecture. It
+builds on 3D FlowMatch Actor,
+
+00:02:07.590 --> 00:02:08.790
+a planner for the gripper.
+
+00:02:10.480 --> 00:02:13.020
+Our first change gives the
+held object its own branch,
+
+00:02:13.260 --> 00:02:15.520
+so the prior sees the
+shape of what it carries.
+
+00:02:16.200 --> 00:02:18.120
+Its pose at the grasp becomes a token too.
+
+00:02:19.880 --> 00:02:24.000
+The second change reads the scene from
+its points with a Point Transformer V3,
+
+00:02:24.160 --> 00:02:27.100
+not from images, and turns
+it into scene tokens.
+
+00:02:29.430 --> 00:02:32.650
+Scene and object tokens attend to
+each other and to the instruction.
+
+00:02:33.410 --> 00:02:37.190
+Here, the tokens that attend most to
+the word basket lie around the basket.
+
+00:02:39.790 --> 00:02:42.510
+The encoder runs once, and
+is reused at every step.
+
+00:02:43.170 --> 00:02:47.630
+The third change lets each waypoint attend
+to its nearest scene tokens at every step.
+
+00:02:47.810 --> 00:02:49.950
+So it sees the geometry around it.
+
+00:02:51.790 --> 00:02:55.670
+Separate branches then predict how each
+waypoint's position and rotation move.
+
+00:02:55.910 --> 00:02:57.450
+Ten steps form the route.
+
+00:02:59.900 --> 00:03:03.760
+Next, training. The prior learns
+from demonstrations like this one:
+
+00:03:03.880 --> 00:03:06.500
+pick up the barbecue sauce
+and place it in the basket.
+
+00:03:09.300 --> 00:03:11.220
+The waypoints of this
+route are mixed with noise,
+
+00:03:11.400 --> 00:03:13.680
+all but the first, which
+stays at the grasp.
+
+00:03:14.950 --> 00:03:17.210
+The network learns the
+velocity along these arrows,
+
+00:03:17.410 --> 00:03:18.970
+straight from the noise to the route.
+
+00:03:20.750 --> 00:03:24.870
+But LIBERO's human demonstrations of a
+task share one layout and no obstacles,
+
+00:03:25.150 --> 00:03:26.550
+so they teach one route.
+
+00:03:31.450 --> 00:03:35.610
+Trained only on these, the same network
+routes the box towards where LIBERO's
+
+00:03:35.650 --> 00:03:37.670
+basket stood, not to this basket.
+
+00:03:38.810 --> 00:03:42.730
+On new layouts, the route it selects,
+a clear sample close to the others,
+
+00:03:42.890 --> 00:03:45.890
+reaches the receptacle
+in only 16.3 percent.
+
+00:03:47.500 --> 00:03:51.200
+So we generate demonstrations from
+LIBERO's own, as MimicGen does,
+
+00:03:51.420 --> 00:03:54.580
+and split each human one
+into grasp, carry and place.
+
+00:03:56.140 --> 00:04:00.620
+First, the layout changes. The basket
+moves, and the start and clutter are drawn
+
+00:04:00.660 --> 00:04:03.640
+again, so the goal must come from
+the scene and the instruction.
+
+00:04:07.140 --> 00:04:10.840
+The grasp follows the object, the
+placement is solved for the new basket,
+
+00:04:11.020 --> 00:04:13.240
+and the human carry is
+stretched between them.
+
+00:04:15.340 --> 00:04:17.540
+Second, an obstacle is
+placed on this path,
+
+00:04:17.760 --> 00:04:20.280
+and each layout is made
+without and with one.
+
+00:04:20.940 --> 00:04:22.660
+The obstacles come from six families.
+
+00:04:25.610 --> 00:04:30.750
+For a gate, a pole or a bar, a long object
+passes only by turning, as this box does.
+
+00:04:35.490 --> 00:04:39.490
+A detour bends the carry around or over
+the obstacle, here around the pillar.
+
+00:04:41.490 --> 00:04:44.770
+A motion planner checks it for the
+arm, with the object in its grip.
+
+00:04:47.490 --> 00:04:50.090
+Each scene also gets
+alternative routes: here,
+
+00:04:50.270 --> 00:04:52.450
+three go over the pillar
+and one beside it.
+
+00:04:54.990 --> 00:04:58.530
+Then every demonstration is
+run in simulation and kept only
+
+00:04:58.570 --> 00:04:59.910
+if it passes every check.
+
+00:05:00.840 --> 00:05:06.140
+From about 4,600 human demonstrations,
+the generator makes about 16,000.
+
+00:05:07.520 --> 00:05:11.020
+Run again on fresh draws, it gives
+our held-out test, LIBERO-Shift.
+
+00:05:12.400 --> 00:05:16.360
+On this held-out scene, the route the
+prior selects takes the yellow book beside
+
+00:05:16.400 --> 00:05:18.820
+the pillar, and another
+sample goes over it.
+
+00:05:23.200 --> 00:05:26.580
+In another task, the route tilts the
+wine bottle as the rack requires.
+
+00:05:30.160 --> 00:05:33.500
+Here are more routes sampled from the
+prior we trained, on held-out scenes.
+
+00:05:43.260 --> 00:05:46.740
+Over all 5,823 held-out episodes,
+
+00:05:47.100 --> 00:05:51.520
+the prior finds a route that keeps the
+object clear of the scene in all but one.
+
+00:05:52.620 --> 00:05:56.200
+The route it selects reaches
+the receptacle in 97.3 percent,
+
+00:05:56.240 --> 00:06:00.140
+against 16.3 when trained on LIBERO alone.
+
+00:06:01.390 --> 00:06:03.950
+Next, these routes steer a frozen π0.5.
+
+00:06:09.167 --> 00:06:14.587
+Here, π0.5 holds the long cookie box, and
+the prior has chosen this route.
+
+00:06:17.167 --> 00:06:22.857
+π0.5 makes each chunk of ten actions, like
+this one, by denoising from noise.
+
+00:06:23.807 --> 00:06:26.806
+The grasp, measured once, ties the box to
+the hand.
+
+00:06:26.856 --> 00:06:29.617
+So the chunk becomes ten poses of the box.
+
+00:06:31.407 --> 00:06:36.884
+At every denoising step, π0.5's velocity
+gives a clean estimate of the chunk,
+
+00:06:36.934 --> 00:06:38.907
+and so of its box poses.
+
+00:06:39.207 --> 00:06:43.427
+A damped least-squares correction pulls
+the best-matching pose a fixed fraction
+
+00:06:43.477 --> 00:06:45.457
+of the way to the next waypoint.
+
+00:06:45.707 --> 00:06:49.577
+This correction is added to π0.5's
+denoising step.
+
+00:06:49.877 --> 00:06:55.747
+Here, π0.5's denoising first takes it
+back, but by the last step, the chunk
+arrives.
+
+00:06:56.497 --> 00:07:00.667
+π0.5's network is never differentiated or
+changed.
+
+00:07:00.817 --> 00:07:02.707
+The route says where the box goes.
+
+00:07:02.807 --> 00:07:04.967
+π0.5 decides when.
+
+00:07:05.667 --> 00:07:11.747
+In turn, π0.5's unguided intent, never
+executed, is laid along each route.
+
+00:07:13.397 --> 00:07:17.143
+Routes that agree with it gain weight, and
+once the route over the pillar
+
+00:07:17.193 --> 00:07:20.147
+is three times as probable, the plan
+switches to it.
+
+00:07:22.597 --> 00:07:27.472
+Once the routes part, the plan is
+re-sampled every four chunks, while π0.5
+
+00:07:27.522 --> 00:07:28.637
+keeps moving.
+
+00:07:31.797 --> 00:07:35.713
+At the last waypoint, a gripper term,
+which held the hand closed during the
+
+00:07:35.763 --> 00:07:37.177
+carry, pushes it open.
+
+00:07:40.997 --> 00:07:49.397
+On LIBERO-Shift, steering raises a frozen
+π0.5 from 24.5 to 95.1 percent success.
+
+00:07:50.847 --> 00:07:54.077
+Here, π0.5 alone runs into the pillar.
+
+00:07:54.277 --> 00:07:58.197
+Steered, it carries the bottle around the
+pillar and into the basket.
+
+00:07:59.547 --> 00:08:05.417
+Where the object must turn, success rises
+from 13.4 to 88.8 percent.
+
+00:08:05.767 --> 00:08:07.496
+Alone, the box hits this pole.
+
+00:08:07.546 --> 00:08:11.117
+Steered, it is lifted past it and turned
+for the basket.
+
+00:08:12.167 --> 00:08:16.424
+OmniGuide's repeller pushes the gripper
+from obstacles, but never moves the
+
+00:08:16.474 --> 00:08:17.987
+goal or turns the box.
+
+00:08:18.337 --> 00:08:23.069
+Steered along 3D HAMSTER's gripper path,
+which has no orientation, the long
+
+00:08:23.119 --> 00:08:24.517
+box hits the gate.
+
+00:08:25.867 --> 00:08:32.368
+OmniGuide reaches 24.8 percent, or 50.9
+given the receptacle's true centre,
+
+00:08:32.418 --> 00:08:35.027
+and 3D HAMSTER's path 29.2.
+
+00:08:35.877 --> 00:08:40.857
+Fine-tuned on our scenes, π0.5 reaches
+91.3 percent.
+
+00:08:41.107 --> 00:08:46.510
+But on standard LIBERO it falls from 96.5
+to 70.5;
+
+00:08:46.560 --> 00:08:50.737
+frozen and steered, π0.5 keeps 97.0.
+
+00:08:51.967 --> 00:08:55.497
+We also test our method out of
+distribution, in two ways.
+
+00:08:55.747 --> 00:09:00.367
+First, LIBERO-PRO, a third-party benchmark
+with more extreme layout shifts.
+
+00:09:01.317 --> 00:09:04.113
+Alone, π0.5 sets the bowl on the ramekin.
+
+00:09:04.163 --> 00:09:07.607
+Steered after the grasp, it reaches the
+plate.
+
+00:09:08.557 --> 00:09:13.808
+Steering starts only once π0.5 lifts the
+instructed object, on tasks with
+
+00:09:13.858 --> 00:09:15.197
+a single carry.
+
+00:09:15.547 --> 00:09:20.407
+There, success rises from 54.4 to 81.1
+percent.
+
+00:09:20.757 --> 00:09:25.847
+OmniGuide and 3D HAMSTER's path do no
+better than π0.5 alone.
+
+00:09:27.597 --> 00:09:29.347
+Second, a real robot.
+
+00:09:29.697 --> 00:09:35.017
+On a Franka arm, the frozen DROID π0.5 is
+steered by a prior trained only
+
+00:09:35.067 --> 00:09:36.347
+in simulation.
+
+00:09:36.697 --> 00:09:39.227
+Here, alone, it runs the cube into the
+box.
+
+00:09:39.277 --> 00:09:41.147
+Steered, it clears the box.
+
+00:09:42.697 --> 00:09:47.487
+The cabinet's top board is almost at the
+limit of the arm's configuration space.
+
+00:09:47.837 --> 00:09:50.791
+Alone, π0.5 stops at the edge of the
+board.
+
+00:09:50.841 --> 00:09:53.047
+Steered, it reaches the top.
+
+00:09:53.397 --> 00:09:57.459
+Trained only on the held object's motion,
+the prior still proposes a route
+
+00:09:57.509 --> 00:10:00.927
+the arm can follow there, without being
+trained to do so.
+
+00:10:01.477 --> 00:10:06.051
+Over ten trials each, it succeeds nine and
+eight times when steered, and never
+
+00:10:06.101 --> 00:10:06.707
+alone.
+
+00:10:08.657 --> 00:10:12.597
+Our guidance of π0.5 also has a rotation
+term.
+
+00:10:12.847 --> 00:10:17.217
+Softly matched over the chunk, it turns
+the held object toward each waypoint's
+
+00:10:17.267 --> 00:10:18.197
+orientation.
+
+00:10:19.947 --> 00:10:24.156
+Without it, the box arrives barely turned,
+across the basket.
+
+00:10:24.206 --> 00:10:27.667
+On LIBERO-Shift, success drops by 13.8
+points.
+
+00:10:29.217 --> 00:10:34.285
+Without the coupling, the route is fixed
+at the grasp, and π0.5's intent neither
+
+00:10:34.335 --> 00:10:36.057
+selects nor refines it.
+
+00:10:37.207 --> 00:10:41.847
+With the coupling, success ties on
+LIBERO-Shift, which leaves little room
+
+00:10:41.897 --> 00:10:45.487
+for improvement, and rises 2.3 points on
+LIBERO-PRO.
+
+00:10:45.837 --> 00:10:49.736
+Where the intent switches the route, the
+hand moves more smoothly, and the
+
+00:10:49.786 --> 00:10:51.957
+arm and the box keep more clearance.
+
+00:10:53.977 --> 00:10:58.429
+We presented Cairn. It plans the 3D route
+of the held object, and steers a
+
+00:10:58.479 --> 00:11:01.467
+frozen vision-language-action model along
+it.
+
+00:11:01.817 --> 00:11:03.307
+The prior marks the way.
+
+00:11:03.757 --> 00:11:05.877
+π0.5 does the moving.
+

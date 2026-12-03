@@ -74,7 +74,143 @@
             </tr>
           </tbody></table>
           <table style="width:100%;border:0px;border-spacing:0px;border-collapse:separate;margin-right:auto;margin-left:auto;"><tbody></tbody>
-          
+
+<tr onmouseout="dynmf2_stop()" onmouseover="dynmf2_start()">
+  <td style="padding:20px;width:25%;vertical-align:middle">
+    <div class="one">
+    <div class="two" id='dynmf2_image'><video width=100% height=100% muted autoplay loop playsinline style="object-fit:cover">
+    <source src="images/dynmf2.mp4" type="video/mp4">
+    Your browser does not support the video tag.
+    </video></div>
+      <img src='images/dynmf2.jpg' width="160" alt="DynMF2 motions on teddy">
+    </div>
+    <script type="text/javascript">
+      function dynmf2_start() {
+        document.getElementById('dynmf2_image').style.opacity = "1";
+      }
+
+      function dynmf2_stop() {
+        document.getElementById('dynmf2_image').style.opacity = "0";
+      }
+      dynmf2_stop()
+    </script>
+  </td>
+  <td style="padding:20px;width:75%;vertical-align:middle">
+    <a href="dynmf2/">
+      <span class="papertitle">DynMF2: Rigid Motion Factorization by Expectation-Maximization for Monocular 4D Reconstruction and Motion Segmentation</span>
+    </a>
+    <br>
+    <strong>Agelos Kratimenos*</strong>,
+    Yile Hua*,
+    <a href="https://www.cis.upenn.edu/~kostas/">Kostas Daniilidis</a>
+    <br>
+    <em>arXiv</em>, 2026
+    <br>
+        <a href="dynmf2/">project page</a>
+        /
+        <a href="https://arxiv.org/abs/2611.34931">arXiv</a>
+        /
+        <a href="dynmf2/#video">video</a>
+        <p></p>
+    <p></p>
+    <p>
+      DynMF2 models a casual monocular video with a handful of rigid SE(3) motions, each point following exactly one,
+      found by Expectation-Maximization on 3D trajectories. The background is just the camera's motion, so no masks are needed,
+      and requery, merge and split let the number of motions follow the scene.
+    </p>
+  </td>
+</tr>
+
+<tr onmouseout="omnihmr_stop()" onmouseover="omnihmr_start()">
+  <td style="padding:20px;width:25%;vertical-align:middle">
+    <div class="one">
+    <div class="two" id='omnihmr_image'><img src='images/omnihmr_3d.jpg' width="160" alt="OmniHMR meshes in 3D at metric scale"></div>
+      <img src='images/omnihmr.jpg' width="160" alt="OmniHMR meshes on a photo of a toddler and an adult">
+    </div>
+    <script type="text/javascript">
+      function omnihmr_start() {
+        document.getElementById('omnihmr_image').style.opacity = "1";
+      }
+
+      function omnihmr_stop() {
+        document.getElementById('omnihmr_image').style.opacity = "0";
+      }
+      omnihmr_stop()
+    </script>
+  </td>
+  <td style="padding:20px;width:75%;vertical-align:middle">
+    <a href="omnihmr/">
+      <span class="papertitle">OmniHMR: Non-parametric Human Mesh Recovery across Ages and Anatomies</span>
+    </a>
+    <br>
+    <strong>Agelos Kratimenos</strong>,
+    Georgios Chatzichristodoulou,
+    Yufu Wang,
+    <a href="https://robotics.ntua.gr/members/maragos/">Petros Maragos</a>,
+    <a href="https://www.cis.upenn.edu/~kostas/">Kostas Daniilidis</a>
+    <br>
+    <em>Preprint</em>, 2026
+    <br>
+        <a href="omnihmr/">project page</a>
+        /
+        <a href="omnihmr/#video">video</a>
+        <!-- TODO: add " / <a href=...>arXiv</a>" once posted -->
+        <p></p>
+    <p></p>
+    <p>
+      OmniHMR recovers human meshes for infants, children, adults and people with limb loss with one network that predicts
+      mesh vertices instead of body-model parameters. Missing limbs are simply omitted vertices, and new training data covers
+      the ages and anatomies existing datasets lack.
+    </p>
+  </td>
+</tr>
+
+<tr onmouseout="cairn_stop()" onmouseover="cairn_start()">
+  <td style="padding:20px;width:25%;vertical-align:middle">
+    <div class="one">
+    <div class="two" id='cairn_image'><video width=100% height=100% muted autoplay loop playsinline style="object-fit:cover">
+    <source src="images/cairn.mp4" type="video/mp4">
+    Your browser does not support the video tag.
+    </video></div>
+      <img src='images/cairn.jpg' width="160" alt="Frozen VLA steered by Cairn around a pillar">
+    </div>
+    <script type="text/javascript">
+      function cairn_start() {
+        document.getElementById('cairn_image').style.opacity = "1";
+      }
+
+      function cairn_stop() {
+        document.getElementById('cairn_image').style.opacity = "0";
+      }
+      cairn_stop()
+    </script>
+  </td>
+  <td style="padding:20px;width:75%;vertical-align:middle">
+    <a href="cairn/">
+      <span class="papertitle">Cairn: Object-Centric 3D Trajectory Priors for Steering Frozen VLAs</span>
+    </a>
+    <br>
+    <strong>Agelos Kratimenos</strong>,
+    <a href="https://www.cis.upenn.edu/~kostas/">Kostas Daniilidis</a>,
+    Evangelos Chatzipantazis
+    <br>
+    <em>arXiv</em>, 2026
+    <br>
+        <a href="cairn/">project page</a>
+        /
+        <a href="https://arxiv.org/abs/2611.34914">arXiv</a>
+        /
+        <a href="cairn/#video">video</a>
+        <p></p>
+    <p></p>
+    <p>
+      Cairn keeps a vision-language-action model frozen and steers it at test time along learned SE(3) routes of the object
+      in its gripper. It raises a frozen &pi;<sub>0.5</sub> from 24.5% to 95.1% success on 1,941 held-out LIBERO scenes with
+      obstacles, and transfers to a real Franka with a prior trained only in simulation.
+    </p>
+  </td>
+</tr>
+
 <tr onmouseout="difsurvey_stop()" onmouseover="difsurvey_start()">
   <td style="padding:20px;width:25%;vertical-align:middle">
     <div class="one">

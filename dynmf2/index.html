@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <!-- Google tag (gtag.js): same GA4 property as the home page; swap the ID for a dedicated stream if you want one -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-FNR5STJD9R"></script>
+    <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-FNR5STJD9R');
+    </script>
+
+    <meta charset="UTF-8">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>DynMF2: Rigid Motion Factorization by Expectation-Maximization</title>
+    <meta name="description" content="DynMF2 models a single casual video with a handful of rigid motions, each Gaussian following exactly one, without masks.">
+
+    <!--FACEBOOK-->
+    <meta property="og:image" content="https://agelosk.github.io/dynmf2/img/teaser_bear.jpg">
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://agelosk.github.io/dynmf2/"/>
+    <meta property="og:title" content="DynMF2: Rigid Motion Factorization by Expectation-Maximization for Monocular 4D Reconstruction and Motion Segmentation" />
+    <meta property="og:description" content="A single casual video, a handful of rigid motions, no masks." />
+
+    <!--TWITTER-->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="DynMF2: Rigid Motion Factorization by Expectation-Maximization" />
+    <meta name="twitter:description" content="A single casual video, a handful of rigid motions, no masks." />
+    <meta name="twitter:image" content="https://agelosk.github.io/dynmf2/img/teaser_bear.jpg" />
+
+    <link rel="icon" type="image/png" href="img/seal_icon.png">
+    <link rel="stylesheet" href="css/bootstrap.min.css">
+    <link rel="stylesheet" href="css/app.css">
+</head>
+
+<body>
+    <div class="container" id="main">
+
+        <div class="row">
+            <h2 class="col-md-12 text-center title">
+                <b>DynMF2</b>: Rigid Motion Factorization by Expectation-Maximization<br>
+                for Monocular 4D Reconstruction and Motion Segmentation
+            </h2>
+        </div>
+
+        <div class="row">
+            <div class="col-md-12 text-center">
+                <ul class="list-inline authors">
+                    <li><a href="https://agelosk.github.io/">Agelos Kratimenos</a><sup>1*</sup></li>
+                    <li>Yile Hua<sup>1*</sup></li>
+                    <li><a href="https://www.cis.upenn.edu/~kostas/">Kostas Daniilidis</a><sup>1,2</sup></li>
+                </ul>
+                <p class="affil">
+                    <sup>1</sup>University of Pennsylvania &nbsp;&nbsp;
+                    <sup>2</sup>Athena Research and Innovation Centre
+                </p>
+                <p class="affil"><small><sup>*</sup>Equal contribution</small></p>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 col-md-offset-3 text-center">
+                <ul class="nav nav-pills nav-justified links">
+                    <li>
+                        <a href="https://arxiv.org/abs/2611.34931">
+                            <img src="img/ff_paper_image.png" height="60" alt="">
+                            <h4><strong>Paper</strong></h4>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#video">
+                            <svg class="icon" viewBox="0 0 60 60" width="60" height="60" aria-hidden="true">
+                                <rect x="4" y="10" width="52" height="40" rx="8" fill="#333"/>
+                                <path d="M25 21 L41 30 L25 39 Z" fill="#fff"/>
+                            </svg>
+                            <h4><strong>Video</strong></h4>
+                        </a>
+                    </li>
+                    <li>
+                        <!-- TODO: code link once the repository is public -->
+                        <a href="#" title="Code coming soon">
+                            <img src="img/github.png" height="60" alt="">
+                            <h4><strong>Code</strong></h4>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Teaser -->
+        <div class="row">
+            <div class="col-md-10 col-md-offset-1">
+                <div class="teaser">
+                    <figure style="flex: 0.780 1 0">
+                        <img src="img/teaser_motions.png" alt="SE(3) motions on teddy">
+                        <figcaption>(a) SE(3) motion segmentation</figcaption>
+                    </figure>
+                    <figure style="flex: 1.672 1 0">
+                        <img src="img/teaser_bear.jpg" alt="4D reconstruction of bear, coloured by motion">
+                        <figcaption>(b) 4D reconstruction</figcaption>
+                    </figure>
+                    <figure style="flex: 0.839 1 0">
+                        <img src="img/teaser_tracks.png" alt="3D tracks on paper-windmill">
+                        <figcaption>(c) 3D tracking</figcaption>
+                    </figure>
+                </div>
+                <p class="text-justify caption">
+                    <b>DynMF2 models a single casual video with a handful of rigid motions, each Gaussian following exactly one,
+                    without masks.</b> (a)&nbsp;Our motions on <i>teddy</i>, one colour each. (b)&nbsp;Our 4D reconstruction of
+                    <i>bear</i>, coloured by motion. (c)&nbsp;3D tracks on <i>paper-windmill</i>.
+                </p>
+            </div>
+        </div>
+
+        <!-- Abstract -->
+        <div class="row">
+            <div class="col-md-8 col-md-offset-2">
+                <h3>Abstract</h3>
+                <p class="text-justify">
+                    A single casual video leaves a moving scene under-determined: a point seen once from each place can slide toward or away
+                    from the camera and still match every frame. We constrain the reconstruction with the structure of the motion itself.
+                    Building on <a href="../dynmf/">DynMF</a>, we model a scene's motion as a handful of SE(3) trajectories, each rigid, and let every point follow
+                    one of them alone, never a blend. DynMF2 computes this factorization directly from 3D point trajectories, with no
+                    rendering, by Expectation-Maximization (EM). Its M-step fits, in closed form, every rigid motion to the points assigned to
+                    it, and its E-step reassigns every point to the motion that explains it with the least error. The background is simply one
+                    more motion, the camera's, so no masks are needed. Three tools then revise the factorization: requery adds trajectories
+                    where the rendering shows parts the tracker missed, merge joins motions that move together, and split separates those
+                    that do not. Thus the number of motions follows the scene. Without masks, DynMF2 clearly outperforms the mask-based
+                    baselines in view synthesis on iPhone and NVIDIA and in 3D tracking on iPhone. It recovers what masks leave out, from thin parts
+                    and details to small movers far in the background. Its motions segment the moving parts of MOVi-F and iTACO scenes
+                    competitively, although DynMF2 is never trained to segment. What moves in a scene is not decided in advance: it
+                    emerges from the rigid motions themselves.
+                </p>
+            </div>
+        </div>
+
+        <!-- Video -->
+        <div class="row" id="video">
+            <div class="col-md-8 col-md-offset-2">
+                <h3>Video</h3>
+                <video class="full" controls preload="metadata" poster="img/dynmf2_video_poster.jpg">
+                    <source src="img/dynmf2_video_720p.mp4" type="video/mp4">
+                    <track kind="captions" src="img/dynmf2_video.en.vtt" srclang="en" label="English">
+                </video>
+            </div>
+        </div>
+
+        <!-- Method -->
+        <div class="row">
+            <div class="col-md-10 col-md-offset-1">
+                <h3>Method</h3>
+                <img src="img/overview.png" class="img-responsive center-block" alt="Overview of DynMF2 on Truck">
+            </div>
+            <div class="col-md-8 col-md-offset-2">
+                <p class="text-justify caption">
+                    <b>Overview of DynMF2 on <i>Truck</i>.</b> <i>Left:</i> 3D trajectories from a tracker, depth and the cameras,
+                    without masks and with no motion yet. <i>Middle:</i> EM gives each whole trajectory one rigid motion. Starting
+                    from k-means, which splits the background, the M-step fits every motion at every frame and the E-step moves each
+                    trajectory to its lowest-error motion, until no assignment changes. <i>Right:</i> the trajectories with their
+                    motions over the trained model's rendered segmentation. The background is the camera's motion.
+                </p>
+                <p class="text-justify">
+                    The factorization becomes a renderable scene with one 3D Gaussian per point. Each Gaussian moves with its point's
+                    motion, and the assignment is one-hot: gradients never change it, so a Gaussian never blends motions. The number of
+                    motions and the assignment of every point change only through three tools.
+                </p>
+            </div>
+        </div>
+
+        <!-- Tools -->
+        <div class="row">
+            <div class="col-md-10 col-md-offset-1">
+                <h3>Requery, merge and split</h3>
+                <img src="img/tools.jpg" class="img-responsive center-block" alt="The three tools on Jumping, Truck and teddy">
+            </div>
+            <div class="col-md-8 col-md-offset-2">
+                <p class="text-justify caption">
+                    The three tools on real scenes, shown as rendered motion segmentations with one colour per motion.
+                    (a)&nbsp;<b>Requery</b> on <i>Jumping</i>: the raised arms belong to the background at first, the rendering
+                    error marks them and new tracks (cyan) land on them, and after the revision the arms get motions of their own.
+                    (b)&nbsp;<b>Merge</b> on <i>Truck</i>: seven pieces of the background become one motion, and the vehicles keep
+                    theirs. (c)&nbsp;<b>Split</b> on <i>teddy</i>: the right leg leaves the motion of the body.
+                </p>
+            </div>
+        </div>
+
+        <!-- Interactive results -->
+        <div class="row" id="results">
+            <div class="col-md-10 col-md-offset-1">
+                <h3>Results on the iPhone dataset</h3>
+                <p class="text-justify">
+                    Pick a scene. Left: our rendering along the input video. Middle: novel views on an orbit around the input camera.
+                    Right: our motions, one colour each, over the rendering.
+                </p>
+                <div class="scene-picker" id="scene-picker"></div>
+                <div class="scene-videos">
+                    <figure>
+                        <video id="vid-train" autoplay loop muted playsinline controls></video>
+                        <figcaption>Input view</figcaption>
+                    </figure>
+                    <figure>
+                        <video id="vid-orbit" autoplay loop muted playsinline controls></video>
+                        <figcaption>Novel views (orbit)</figcaption>
+                    </figure>
+                    <figure>
+                        <video id="vid-seg" autoplay loop muted playsinline controls></video>
+                        <figcaption>Motions</figcaption>
+                    </figure>
+                </div>
+            </div>
+        </div>
+
+        <!-- Comparisons -->
+        <div class="row">
+            <div class="col-md-10 col-md-offset-1">
+                <h3>Comparison with mask-based methods</h3>
+                <img src="img/qual.jpg" class="img-responsive center-block" alt="Qualitative comparison with SoM and MoSca">
+            </div>
+            <div class="col-md-8 col-md-offset-2">
+                <p class="text-justify caption">
+                    Views of five scenes, held out except for <i>backpack</i>, whose single camera leaves only training views.
+                    Columns: ground truth, Shape of Motion, MoSca, DynMF2, and the motions of DynMF2, one colour per motion
+                    drawn over its rendering.
+                </p>
+                <div class="table-responsive">
+                    <table class="table table-condensed results-table">
+                        <thead>
+                            <tr>
+                                <th rowspan="2">Method</th>
+                                <th rowspan="2" class="text-center">Masks</th>
+                                <th colspan="6" class="text-center group">iPhone</th>
+                                <th colspan="3" class="text-center group">NVIDIA</th>
+                            </tr>
+                            <tr>
+                                <th>EPE&darr;</th><th>AJ&uarr;</th><th>PCK&uarr;</th>
+                                <th>PSNR&uarr;</th><th>SSIM&uarr;</th><th>LPIPS&darr;</th>
+                                <th>PSNR&uarr;</th><th>SSIM&uarr;</th><th>LPIPS&darr;</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Marbles</td><td class="text-center">&#10003;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>23.46</td><td>0.77</td><td>0.093</td></tr>
+                            <tr><td>MBGS</td><td class="text-center">&#10003;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>16.79</td><td>0.65</td><td>0.37</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td></tr>
+                            <tr><td>Shape of Motion</td><td class="text-center">&#10003;</td><td>0.082</td><td>34.4</td><td>47.0</td><td>16.72</td><td>0.63</td><td>0.45</td><td>23.37</td><td>0.75</td><td>0.102</td></tr>
+                            <tr><td>MoSca<sup>&dagger;</sup></td><td class="text-center">&#10003;</td><td>0.073</td><td>38.1</td><td>51.2</td><td>16.14</td><td>0.57</td><td>0.46</td><td>23.04</td><td>0.75</td><td>0.120</td></tr>
+                            <tr class="ours"><td><b>DynMF2</b></td><td class="text-center">&#10007;</td><td><b>0.058</b></td><td><b>41.0</b></td><td><b>53.2</b></td><td><b>18.05</b></td><td><b>0.66</b></td><td><b>0.34</b></td><td><b>23.83</b></td><td><b>0.80</b></td><td><b>0.089</b></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="text-justify caption small">
+                    Novel view synthesis on SoM's five iPhone and seven NVIDIA scenes, with masked metrics, and tracking on all
+                    twelve iPhone scenes (MoSca: eleven). Masks: whether a method needs masks of what moves.
+                    <sup>&dagger;</sup>Re-run by us without test-pose optimisation, with UniDepth instead of LiDAR on iPhone and
+                    its default Metric3D on NVIDIA.
+                </p>
+            </div>
+        </div>
+
+        <!-- Segmentation -->
+        <div class="row">
+            <div class="col-md-10 col-md-offset-1">
+                <h3>Motion segmentation</h3>
+                <img src="img/segqual.jpg" class="img-responsive center-block" alt="Motion segmentation on MOVi-F and iTACO">
+            </div>
+            <div class="col-md-8 col-md-offset-2">
+                <p class="text-justify caption">
+                    Motion segmentation on two MOVi-F scenes (top) and two iTACO clips (bottom): input frame, ground truth (the moving
+                    objects in MOVi-F, the moving part in iTACO), Segment Any Motion, Trace Anything, 4RC, Track4World, MoSE3 and the
+                    motions of DynMF2, coloured to match the ground truth, with the static scene left uncoloured and unmatched groups
+                    in light grey. MoSE3 is concurrent work. DynMF2 is never trained to segment.
+                </p>
+            </div>
+        </div>
+
+        <!-- Citation -->
+        <div class="row">
+            <div class="col-md-8 col-md-offset-2">
+                <h3>Citation</h3>
+                <pre class="bibtex">@article{kratimenos2026dynmf2,
+    title={DynMF2: Rigid Motion Factorization by Expectation-Maximization for Monocular 4D Reconstruction and Motion Segmentation},
+    author={Kratimenos, Agelos and Hua, Yile and Daniilidis, Kostas},
+    journal={arXiv preprint arXiv:2611.34931},
+    year={2026}
+}</pre>
+            </div>
+        </div>
+
+        <div class="row footer">
+            <div class="col-md-8 col-md-offset-2 text-center">
+                <p class="small">See also our earlier work, <a href="../dynmf/">DynMF</a> (ECCV 2024).</p>
+            </div>
+        </div>
+
+    </div>
+    <script src="js/app.js"></script>
+</body>
+</html>

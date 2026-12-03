@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <!-- Google tag (gtag.js): same GA4 property as the home page; swap the ID for a dedicated stream if you want one -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-FNR5STJD9R"></script>
+    <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-FNR5STJD9R');
+    </script>
+
+    <meta charset="UTF-8">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Cairn: Object-Centric 3D Trajectory Priors for Steering Frozen VLAs</title>
+    <meta name="description" content="Cairn keeps a VLA frozen and steers it at test time along learned 3D routes of the object in its gripper.">
+
+    <!--FACEBOOK-->
+    <meta property="og:image" content="https://agelosk.github.io/cairn/img/teaser.jpg">
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://agelosk.github.io/cairn/"/>
+    <meta property="og:title" content="Cairn: Object-Centric 3D Trajectory Priors for Steering Frozen VLAs" />
+    <meta property="og:description" content="Steering a frozen VLA along learned 3D routes of the object in its gripper." />
+
+    <!--TWITTER-->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Cairn: Object-Centric 3D Trajectory Priors for Steering Frozen VLAs" />
+    <meta name="twitter:description" content="Steering a frozen VLA along learned 3D routes of the object in its gripper." />
+    <meta name="twitter:image" content="https://agelosk.github.io/cairn/img/teaser.jpg" />
+
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cellipse cx='32' cy='54' rx='24' ry='8' fill='%23555'/%3E%3Cellipse cx='32' cy='39' rx='18' ry='7' fill='%23777'/%3E%3Cellipse cx='32' cy='26' rx='12' ry='6' fill='%23999'/%3E%3Cellipse cx='32' cy='15' rx='7' ry='5' fill='%230072B2'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="css/bootstrap.min.css">
+    <link rel="stylesheet" href="css/app.css">
+</head>
+
+<body>
+    <div class="container" id="main">
+
+        <div class="row">
+            <h2 class="col-md-12 text-center title">
+                <b>Cairn</b>: Object-Centric 3D Trajectory Priors for Steering Frozen VLAs
+            </h2>
+        </div>
+
+        <div class="row">
+            <div class="col-md-12 text-center">
+                <ul class="list-inline authors">
+                    <li><a href="https://agelosk.github.io/">Agelos Kratimenos</a><sup>1</sup></li>
+                    <li><a href="https://www.cis.upenn.edu/~kostas/">Kostas Daniilidis</a><sup>1,2</sup></li>
+                    <li>Evangelos Chatzipantazis<sup>1</sup></li>
+                </ul>
+                <p class="affil">
+                    <sup>1</sup>University of Pennsylvania &nbsp;&nbsp;
+                    <sup>2</sup>Athena Research and Innovation Centre
+                </p>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 col-md-offset-3 text-center">
+                <ul class="nav nav-pills nav-justified links">
+                    <li>
+                        <a href="https://arxiv.org/abs/2611.34914">
+                            <img src="img/ff_paper_image.png" height="60" alt="">
+                            <h4><strong>Paper</strong></h4>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#video">
+                            <svg class="icon" viewBox="0 0 60 60" width="60" height="60" aria-hidden="true">
+                                <rect x="4" y="10" width="52" height="40" rx="8" fill="#333"/>
+                                <path d="M25 21 L41 30 L25 39 Z" fill="#fff"/>
+                            </svg>
+                            <h4><strong>Video</strong></h4>
+                        </a>
+                    </li>
+                    <li>
+                        <!-- TODO: code link once the repository is public -->
+                        <a href="#" title="Code coming soon">
+                            <img src="img/github.png" height="60" alt="">
+                            <h4><strong>Code</strong></h4>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Teaser -->
+        <div class="row">
+            <div class="col-md-10 col-md-offset-1">
+                <img src="img/teaser.jpg" class="img-responsive center-block teaser-img" alt="A 3D object route steers a frozen VLA">
+                <p class="text-justify caption">
+                    <b>A 3D object route steers a frozen VLA.</b> (a)&nbsp;Cairn's selected SE(3) route (dots: waypoints)
+                    carries the box from its grasp pose past the pillar; each track follows one box point as the box turns
+                    upright (inset: the other side). (b)&nbsp;&pi;<sub>0.5</sub> alone hits the pillar and drops the box.
+                    (c)&nbsp;Steered toward the route, the frozen &pi;<sub>0.5</sub> places it. Across 1,941 held-out scenes,
+                    success rises from 24.5% to 95.1%.
+                </p>
+            </div>
+        </div>
+
+        <!-- Abstract -->
+        <div class="row">
+            <div class="col-md-8 col-md-offset-2">
+                <h3>Abstract</h3>
+                <p class="text-justify">
+                    Vision-language-action models (VLAs) are capable low-level controllers, but they tie where objects go to the layouts
+                    they were trained on: when objects are moved or obstacles block the way, they carry them to the wrong place or into
+                    collisions. Fine-tuning on new layouts needs robot data for each one and erodes skills the model already has. We
+                    introduce Cairn, which keeps the VLA frozen and steers it at test time along learned 3D trajectories of the object
+                    in its gripper. A small prior reads point clouds of the scene and the held object, along with its pose when grasped and
+                    the instruction, and samples SE(3) trajectories up to its release that lead it around obstacles and turn it to fit
+                    through gaps. The prior and the VLA form the two levels of a hierarchical planner in which feedback runs both ways: the
+                    VLA's intended motion chooses and reshapes the trajectories, and the chosen one guides the VLA's denoising. Its predicted
+                    actions, mapped to the held object's poses through the grasp, are pulled toward the next waypoint, while the VLA's weights
+                    stay untouched. Across 1,941 held-out LIBERO scenes with displaced objects and obstacles, Cairn raises the success rate of
+                    a frozen &pi;<sub>0.5</sub> from 24.5% to 95.1%, above that of a &pi;<sub>0.5</sub> fine-tuned on our training layouts,
+                    without hurting standard LIBERO. On the third-party LIBERO-PRO benchmark, it raises success from 27.3% to 38.0%, and from
+                    54.4% to 81.1% on the episodes it steers. On a real Franka, with a prior trained purely in simulation, it guides the frozen
+                    DROID &pi;<sub>0.5</sub> around an obstacle and to a placement at the limit of the arm's reach, where it otherwise fails.
+                    All code, models and data will be made public.
+                </p>
+            </div>
+        </div>
+
+        <!-- Video -->
+        <div class="row" id="video">
+            <div class="col-md-8 col-md-offset-2">
+                <h3>Video</h3>
+                <video class="full" controls preload="metadata" poster="img/cairn_video_poster.jpg">
+                    <source src="img/cairn_video_720p.mp4" type="video/mp4">
+                    <track kind="captions" src="img/cairn_video.en.vtt" srclang="en" label="English">
+                </video>
+            </div>
+        </div>
+
+        <!-- Method -->
+        <div class="row">
+            <div class="col-md-10 col-md-offset-1">
+                <h3>Method</h3>
+                <img src="img/overview.png" class="img-responsive center-block" alt="Overview of Cairn">
+            </div>
+            <div class="col-md-8 col-md-offset-2">
+                <p class="text-justify caption">
+                    <b>Overview.</b> (a)&nbsp;From the scene points, the points of the held object at its grasp pose and the
+                    instruction, the prior samples routes of SE(3) waypoints, attending to nearby scene tokens. Each track of the
+                    selected plan follows one object point. (b)&nbsp;The prior and the frozen &pi;<sub>0.5</sub> steer each other:
+                    &pi;<sub>0.5</sub>'s unsteered intent pulls the sampled routes and moves the selected plan to its group, and at each
+                    denoising step the object poses implied by the predicted actions are pulled toward the next waypoint.
+                </p>
+                <p class="text-justify">
+                    The prior and the VLA form the two levels of one planner. The prior proposes SE(3) routes from the scene, the held
+                    object and the instruction, and the VLA's intent selects and refines them. The chosen route then pulls the VLA's
+                    denoising toward its next waypoint, while the VLA still grasps and sets its own pace. Because the route belongs to the
+                    object, the prior needs no robot actions and turns long objects through gaps.
+                </p>
+            </div>
+        </div>
+
+        <!-- Routes -->
+        <div class="row">
+            <div class="col-md-10 col-md-offset-1">
+                <h3>Routes proposed by the prior</h3>
+                <img src="img/routes.jpg" class="img-responsive center-block" alt="Routes proposed by the prior on held-out scenes">
+            </div>
+            <div class="col-md-8 col-md-offset-2">
+                <p class="text-justify caption">
+                    Routes proposed by the prior on held-out scenes. Each panel draws one sampled route as 3D tracks of points on the
+                    held object, with copies of the object along the route, and (e) draws two samples that pass the pole on opposite
+                    sides. Routes were picked for legibility among the 16 samples, and each is clear and ends in the instructed receptacle.
+                </p>
+            </div>
+        </div>
+
+        <!-- Rollouts -->
+        <div class="row">
+            <div class="col-md-10 col-md-offset-1">
+                <h3>Steering a frozen &pi;<sub>0.5</sub> on LIBERO-Shift</h3>
+                <p class="text-justify">
+                    Held-out LIBERO scenes with displaced objects and obstacles. Left of each clip: &pi;<sub>0.5</sub> alone. Right: the
+                    same frozen &pi;<sub>0.5</sub> steered by Cairn. Clips from the video above.
+                </p>
+                <div class="rollouts">
+                    <figure>
+                        <video autoplay loop muted playsinline controls poster="img/rollouts/rollout_pillar.jpg">
+                            <source src="img/rollouts/rollout_pillar.mp4" type="video/mp4">
+                        </video>
+                        <figcaption><b>Around the pillar.</b> &pi;<sub>0.5</sub> alone runs into the pillar; steered, it carries
+                            the bottle around the pillar and into the basket.</figcaption>
+                    </figure>
+                    <figure>
+                        <video autoplay loop muted playsinline controls poster="img/rollouts/rollout_turn.jpg">
+                            <source src="img/rollouts/rollout_turn.mp4" type="video/mp4">
+                        </video>
+                        <figcaption><b>Where the object must turn.</b> Alone, the box hits the pole; steered, it is lifted past it
+                            and turned for the basket.</figcaption>
+                    </figure>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main results -->
+        <div class="row">
+            <div class="col-md-8 col-md-offset-2">
+                <h3>Results on LIBERO-Shift</h3>
+                <div class="table-responsive">
+                    <table class="table table-condensed results-table">
+                        <thead>
+                            <tr>
+                                <th rowspan="2"></th>
+                                <th colspan="3" class="text-center group">Success</th>
+                                <th rowspan="2">No contact</th>
+                                <th rowspan="2">LIBERO</th>
+                                <th rowspan="2">Time</th>
+                            </tr>
+                            <tr><th>all</th><th>detour</th><th>turn</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>&pi;<sub>0.5</sub> alone</td><td>24.5%</td><td>17.3%</td><td>13.4%</td><td>60.8%</td><td>96.5%</td><td><b>128&nbsp;ms</b></td></tr>
+                            <tr><td>OmniGuide</td><td>24.8%</td><td>18.0%</td><td>12.7%</td><td>63.6%</td><td>&ndash;</td><td>243&nbsp;ms</td></tr>
+                            <tr><td>OmniGuide + target</td><td>50.9%</td><td>43.2%</td><td>30.4%</td><td>70.1%</td><td>&ndash;</td><td>183&nbsp;ms</td></tr>
+                            <tr><td>3D HAMSTER</td><td>29.2%</td><td>8.8%</td><td>5.2%</td><td>24.6%</td><td>&ndash;</td><td>159&nbsp;ms</td></tr>
+                            <tr class="ours"><td><b>Cairn</b></td><td><b>95.1%</b></td><td><b>92.4%</b></td><td><b>88.8%</b></td><td><b>92.9%</b></td><td><b>97.0%</b></td><td>190&nbsp;ms</td></tr>
+                            <tr><td>&pi;<sub>0.5</sub> fine-tuned</td><td>91.3%</td><td>85.8%</td><td>78.2%</td><td>85.3%</td><td>70.5%</td><td><b>127&nbsp;ms</b></td></tr>
+                            <tr class="ours"><td><b>&pi;<sub>0.5</sub> + Cairn</b></td><td><b>96.1%</b></td><td><b>93.8%</b></td><td><b>89.9%</b></td><td><b>93.8%</b></td><td><b>70.9%</b></td><td>187&nbsp;ms</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="text-justify caption small">
+                    <i>Success</i>: released in the instructed receptacle with no robot or object contact with an obstacle;
+                    <i>detour</i>: wall, pillar or block; <i>turn</i>: gate, pole or bar. <i>No contact</i>: obstacle-scene episodes.
+                    <i>LIBERO</i>: the standard benchmark. <i>Time</i>: per action chunk on one B200.
+                </p>
+            </div>
+        </div>
+
+        <!-- Beyond the benchmark -->
+        <div class="row">
+            <div class="col-md-8 col-md-offset-2">
+                <h3>Beyond the benchmark: LIBERO-PRO and a real robot</h3>
+                <p class="text-justify">
+                    On a real Franka FR3, with a prior trained purely in simulation, Cairn guides the frozen DROID &pi;<sub>0.5</sub>
+                    around an obstacle and to a placement at the limit of the arm's reach. The panels show 3D tracks of points on the cube,
+                    up to the frame shown.
+                </p>
+                <div class="real-grid">
+                    <div class="real-head">&pi;<sub>0.5</sub> alone</div>
+                    <div class="real-head">&pi;<sub>0.5</sub> + Cairn</div>
+                    <div class="real-task">&ldquo;put the cube in the bowl&rdquo;, box in the way</div>
+                    <figure class="fail"><img src="img/real_box_plain.jpg" alt="pi0.5 alone runs the cube into the box"><span>&#10007;</span></figure>
+                    <figure class="ok"><img src="img/real_box_cairn.jpg" alt="pi0.5 with Cairn clears the box"><span>&#10003;</span></figure>
+                    <div class="real-task">&ldquo;put the cube on top of the cabinet&rdquo;</div>
+                    <figure class="fail"><img src="img/real_cab_plain.jpg" alt="pi0.5 alone stops at the cabinet's edge"><span>&#10007;</span></figure>
+                    <figure class="ok"><img src="img/real_cab_cairn.jpg" alt="pi0.5 with Cairn reaches the cabinet top"><span>&#10003;</span></figure>
+                </div>
+                <p class="text-justify caption">
+                    &pi;<sub>0.5</sub> alone runs the cube into the box and stops at the cabinet's edge; with Cairn it clears the box and
+                    reaches the top.
+                </p>
+                <div class="table-responsive">
+                    <table class="table table-condensed results-table narrow-table">
+                        <thead>
+                            <tr><th></th><th>&pi;<sub>0.5</sub> alone</th><th>&pi;<sub>0.5</sub> + Cairn</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr class="block"><td colspan="3"><i>LIBERO-PRO, position axis</i></td></tr>
+                            <tr><td class="sub">all episodes</td><td>27.3%</td><td><b>38.0%</b></td></tr>
+                            <tr><td class="sub">single-carry tasks</td><td>32.2%</td><td><b>48.0%</b></td></tr>
+                            <tr><td class="sub">+ correct grasp</td><td>54.4%</td><td><b>81.1%</b></td></tr>
+                            <tr class="block"><td colspan="3"><i>Real robot, &pi;<sub>0.5</sub>-DROID</i></td></tr>
+                            <tr><td class="sub">bowl</td><td><b>10/10</b></td><td><b>10/10</b></td></tr>
+                            <tr><td class="sub">bowl behind a box</td><td>0/10</td><td><b>9/10</b></td></tr>
+                            <tr><td class="sub">cabinet top</td><td>0/10</td><td><b>8/10</b></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="text-justify caption small">
+                    Success of frozen &pi;<sub>0.5</sub>, alone and steered. <i>LIBERO-PRO</i>: position axis, on all episodes, on the 27
+                    of its 40 tasks within our scope, and on those where &pi;<sub>0.5</sub> lifts the instructed object, which Cairn steers.
+                    <i>Real robot</i>: a Franka FR3 places a cube in a bowl, behind a box, and on a cabinet top, with the cube released on
+                    the target and the box untouched.
+                </p>
+            </div>
+        </div>
+
+        <!-- Citation -->
+        <div class="row">
+            <div class="col-md-8 col-md-offset-2">
+                <h3>Citation</h3>
+                <pre class="bibtex">@article{kratimenos2026cairn,
+    title={Cairn: Object-Centric 3D Trajectory Priors for Steering Frozen VLAs},
+    author={Kratimenos, Agelos and Daniilidis, Kostas and Chatzipantazis, Evangelos},
+    journal={arXiv preprint arXiv:2611.34914},
+    year={2026}
+}</pre>
+            </div>
+        </div>
+
+    </div>
+</body>
+</html>

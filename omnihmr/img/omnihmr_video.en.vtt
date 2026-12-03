@@ -1,0 +1,513 @@
+WEBVTT
+
+1
+00:00:01.800 --> 00:00:06.170
+We present OmniHMR, a single-image
+model for every age and anatomy
+
+2
+00:00:06.290 --> 00:00:10.810
+that predicts mesh vertices
+rather than body-model parameters.
+
+3
+00:00:11.420 --> 00:00:16.250
+Parametric methods predict the numbers,
+shape and pose, that drive a body model.
+
+4
+00:00:16.390 --> 00:00:19.710
+But whatever the numbers,
+the body keeps adult proportions.
+
+5
+00:00:19.830 --> 00:00:23.660
+A scaled-down adult, though,
+does not fit a toddler or an infant.
+
+6
+00:00:23.780 --> 00:00:25.730
+An adult's hips sit
+at about half their height,
+
+7
+00:00:25.850 --> 00:00:28.360
+and an infant's at just over a third.
+
+8
+00:00:30.800 --> 00:00:34.310
+A parametric model such as SMPL-X
+cannot express limb loss:
+
+9
+00:00:34.430 --> 00:00:38.310
+it still gives this runner
+the missing leg, here in red.
+
+10
+00:00:39.090 --> 00:00:42.380
+Infants, children and adults
+each need their own body model,
+
+11
+00:00:42.500 --> 00:00:46.170
+and mixing them means refitting
+every label to one of them.
+
+12
+00:00:47.390 --> 00:00:51.100
+Instead, OmniHMR directly
+predicts the points of a mesh.
+
+13
+00:00:51.220 --> 00:00:55.270
+The layout is MHR's, which comes
+at seven levels of detail.
+
+14
+00:00:55.900 --> 00:01:00.170
+Each level describes the same surface
+with fewer and fewer points.
+
+15
+00:01:00.330 --> 00:01:04.720
+The count falls from 73
+thousand down to 595.
+
+16
+00:01:05.400 --> 00:01:07.990
+Even the last level has
+a face, hands and feet,
+
+17
+00:01:08.110 --> 00:01:11.200
+yet it is small enough
+to predict point by point.
+
+18
+00:01:11.350 --> 00:01:15.690
+We use only MHR's mesh layout,
+not its body-model parameters.
+
+19
+00:01:16.450 --> 00:01:22.460
+Fixed maps carry SMIL, SMPL
+and SMPL-X labels onto these 595 points.
+
+20
+00:01:22.660 --> 00:01:27.510
+No refitting is needed, so infants,
+children and adults train one output.
+
+21
+00:01:28.270 --> 00:01:31.940
+Each limb point has a fixed,
+continuous position along its limb.
+
+22
+00:01:32.060 --> 00:01:35.060
+So a limb can end anywhere,
+not only at a joint,
+
+23
+00:01:35.180 --> 00:01:37.800
+and several limbs can be missing at once.
+
+24
+00:01:39.010 --> 00:01:43.080
+In Stage 1, a Sapiens2 vision transformer
+reads a crop around the person
+
+25
+00:01:43.200 --> 00:01:48.020
+and predicts one heatmap per vertex:
+where that point lies in the image.
+
+26
+00:01:48.160 --> 00:01:50.080
+Each heatmap's peak gives a 2D point,
+
+27
+00:01:50.200 --> 00:01:52.520
+and the height of the peak
+is its confidence.
+
+28
+00:01:52.640 --> 00:01:54.970
+Hidden points are placed as well.
+
+29
+00:01:55.720 --> 00:01:57.350
+Each point passes its camera ray,
+
+30
+00:01:57.470 --> 00:02:01.850
+confidence, relative position
+and image features to Stage 2.
+
+31
+00:02:01.970 --> 00:02:07.890
+There, the 595 points form 119
+tokens of five neighbouring vertices.
+
+32
+00:02:08.010 --> 00:02:13.470
+With one global token for the whole crop,
+they pass through six transformer layers.
+
+33
+00:02:13.630 --> 00:02:17.800
+Each token then returns the 3D
+positions of its five vertices.
+
+34
+00:02:18.560 --> 00:02:21.850
+We place the mesh in the camera
+so that each vertex lies as close
+
+35
+00:02:21.970 --> 00:02:24.900
+as possible to the ray
+through its 2D point.
+
+36
+00:02:25.100 --> 00:02:30.550
+The translation is solved in closed form:
+least squares, weighted by confidence.
+
+37
+00:02:31.310 --> 00:02:35.500
+A body half as large, at half
+the distance, projects to the same image.
+
+38
+00:02:35.630 --> 00:02:39.480
+But bodies change shape as they grow,
+and Stage 2 learns a body's size
+
+39
+00:02:39.600 --> 00:02:42.230
+from these changes, and from appearance.
+
+40
+00:02:43.440 --> 00:02:44.730
+For each limb, an extra head
+
+41
+00:02:44.850 --> 00:02:48.250
+on Stage 1 scores whether
+it is cut and where it ends.
+
+42
+00:02:48.440 --> 00:02:52.750
+Points past that end enter Stage 2
+as missing: their inputs are set to zero,
+
+43
+00:02:52.870 --> 00:02:56.320
+and each empty slot gets
+a token learned in training.
+
+44
+00:02:56.540 --> 00:03:00.050
+The same Stage 2, also
+trained on simulated cuts,
+
+45
+00:03:00.180 --> 00:03:02.040
+returns the body without them.
+
+46
+00:03:02.790 --> 00:03:04.900
+To return to SMPL-X, each of its vertices
+
+47
+00:03:05.020 --> 00:03:09.960
+is a fixed weighted average of the three
+corners of the LOD6 triangle it lies on,
+
+48
+00:03:10.080 --> 00:03:13.650
+plus a small correction fitted
+once on training meshes.
+
+49
+00:03:13.840 --> 00:03:20.350
+This takes the 595 points
+back to SMPL-X's 10,475.
+
+50
+00:03:20.570 --> 00:03:23.180
+Mapped in the same way
+to the SMPL bodies of the benchmarks,
+
+51
+00:03:23.300 --> 00:03:26.560
+ground-truth meshes lose
+about 2 millimetres.
+
+52
+00:03:27.894 --> 00:03:30.744
+Adults are plentiful
+in the data, young bodies are not.
+
+53
+00:03:30.864 --> 00:03:33.804
+Over three million people
+in photos have 3D labels
+
+54
+00:03:33.924 --> 00:03:36.124
+from fitting an adult body model.
+
+55
+00:03:36.244 --> 00:03:40.324
+So the children among them get adult
+proportions. This toddler, for example,
+
+56
+00:03:40.444 --> 00:03:45.304
+gets an adult's head and limbs,
+and a height of 1.59 metres.
+
+57
+00:03:45.444 --> 00:03:46.564
+People flagged as minors
+
+58
+00:03:46.684 --> 00:03:50.674
+by a vision-language model
+or an age estimator are removed.
+
+59
+00:03:51.444 --> 00:03:55.024
+Instead, every under-18 is re-fitted
+with a child body, scaled
+
+60
+00:03:55.144 --> 00:04:00.564
+to the median height for their age
+in the WHO and CDC growth charts.
+
+61
+00:04:00.684 --> 00:04:02.484
+Their keypoint error halves.
+
+62
+00:04:03.244 --> 00:04:06.554
+We also render infants
+and young children with BEDLAM's recipe,
+
+63
+00:04:06.674 --> 00:04:09.714
+filling the gap below 1.1 metres.
+
+64
+00:04:10.474 --> 00:04:15.654
+Still, bodies under 1.5 metres
+are only 6% of all 3D labels.
+
+65
+00:04:15.774 --> 00:04:20.304
+So we sample by height: the bins
+under 1.5 metres get fixed shares,
+
+66
+00:04:20.424 --> 00:04:23.314
+together 21% of all draws.
+
+67
+00:04:24.524 --> 00:04:29.194
+Next, results. MINI-RGBD
+renders real infant motion.
+
+68
+00:04:29.324 --> 00:04:34.294
+The other methods, in red, make
+the infant 1.8 to 2.7 times too large,
+
+69
+00:04:34.414 --> 00:04:37.254
+while ours matches the green ground truth.
+
+70
+00:04:38.135 --> 00:04:42.545
+On Panoptic's toddlers, OmniHMR's
+joint error is 80.1 millimetres,
+
+71
+00:04:42.665 --> 00:04:47.235
+against 101 to 206 for prior methods.
+
+72
+00:04:47.465 --> 00:04:53.125
+Ours is still about 1.2 times too large,
+and a size error is also a depth error.
+
+73
+00:04:53.905 --> 00:04:56.855
+Photos without 3D labels are scored in 2D:
+
+74
+00:04:57.135 --> 00:05:03.265
+PCK on SyRIP's infants, and depth order
+on Relative Human, where BEV leads.
+
+75
+00:05:04.025 --> 00:05:06.585
+On adults, we are on par
+with the state of the art: 50.9
+
+76
+00:05:06.705 --> 00:05:12.075
+millimetres on 3DPW,
+against SAM 3D Body's 54.8,
+
+77
+00:05:12.195 --> 00:05:16.625
+and 51.9 on RICH, against 53.7.
+
+78
+00:05:16.935 --> 00:05:23.055
+On EMDB, SAM 3D Body leads,
+61.7 against 70.2.
+
+79
+00:05:25.263 --> 00:05:29.553
+A parametric model cannot express
+a missing leg, so SAM 3D Body adds it,
+
+80
+00:05:29.673 --> 00:05:32.903
+and AJAHR cuts the intact one.
+
+81
+00:05:33.153 --> 00:05:36.593
+On RSP3D, OmniHMR removes the missing leg
+
+82
+00:05:36.713 --> 00:05:41.723
+in every frame, but also cuts
+an intact leg in 33% of frames.
+
+83
+00:05:41.953 --> 00:05:48.153
+AJAHR removes it in 52%,
+and cuts an intact leg in 51%.
+
+84
+00:05:49.197 --> 00:05:54.467
+On LimbLoss, every missing leg
+is found, against 49% for AJAHR,
+
+85
+00:05:54.587 --> 00:05:57.737
+and 89% are cut at the right level.
+
+86
+00:05:58.497 --> 00:06:04.807
+Likewise, 98% of missing arms
+are found, against 33% for AJAHR.
+
+87
+00:06:07.594 --> 00:06:10.484
+On video, OmniHMR runs frame by frame.
+
+88
+00:06:10.604 --> 00:06:16.244
+Seen from the side, SAM 3D Body makes
+the infant almost as large as the adult.
+
+89
+00:06:17.364 --> 00:06:21.194
+The children, too: SAM 3D Body
+brings them close to adult size,
+
+90
+00:06:21.314 --> 00:06:24.954
+while BEV and OmniHMR keep them smaller.
+
+91
+00:06:26.164 --> 00:06:29.514
+And for this player, OmniHMR
+ends the leg at the prosthesis,
+
+92
+00:06:29.634 --> 00:06:32.104
+where the other two draw a full leg.
+
+93
+00:06:33.401 --> 00:06:36.111
+Without the re-fitted children,
+toddler error rises
+
+94
+00:06:36.231 --> 00:06:40.331
+from 80.1 to 174.7 millimetres:
+
+95
+00:06:40.881 --> 00:06:43.411
+young bodies must be in the training data.
+
+96
+00:06:44.181 --> 00:06:46.831
+Without the infant
+and toddler renders in Stage 2,
+
+97
+00:06:46.951 --> 00:06:53.631
+infant error on MINI-RGBD rises
+from 16.0 to 91.9 millimetres.
+
+98
+00:06:54.251 --> 00:06:57.581
+The infant comes out 1.68 times too large.
+
+99
+00:06:58.341 --> 00:07:02.331
+A fully parametric version of OmniHMR,
+with the same backbone,
+
+100
+00:07:02.451 --> 00:07:06.271
+data and training but predicting SMPL
+with the kid template from the image,
+
+101
+00:07:06.391 --> 00:07:09.691
+makes infants 1.23 times too large.
+
+102
+00:07:10.161 --> 00:07:14.851
+Their error more than doubles,
+from 16.0 to 39.7 millimetres,
+
+103
+00:07:14.971 --> 00:07:18.611
+and it trails on toddlers
+and adults by 2 to 8.
+
+104
+00:07:19.831 --> 00:07:22.861
+OmniHMR is one unified model
+for infants, children,
+
+105
+00:07:22.981 --> 00:07:26.111
+adults and people across anatomies.
+
+106
+00:07:26.871 --> 00:07:29.711
+Found in 2D, then lifted to 3D.
+
+107
+00:07:30.221 --> 00:07:31.351
+One floor,
+
+108
+00:07:31.771 --> 00:07:33.321
+one metric scale:
+
+109
+00:07:33.741 --> 00:07:36.041
+one ruler for everyone.

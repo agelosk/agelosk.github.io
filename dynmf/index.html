@@ -12,6 +12,9 @@
     gtag('js', new Date());
 
     gtag('config', 'G-JSDFPZ61HK');
+    // Also report to the home page's property, so DynMF sits next to the other papers there
+    if (location.hostname !== 'agelosk.github.io') { window['ga-disable-G-FNR5STJD9R'] = true; }
+    gtag('config', 'G-FNR5STJD9R', { content_group: 'DynMF' });
     </script>
 
     <meta charset="UTF-8">

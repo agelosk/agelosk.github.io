@@ -8,7 +8,10 @@
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
-    gtag('config', 'G-FNR5STJD9R');
+    // Count only visits to the live site, not local previews
+    if (location.hostname !== 'agelosk.github.io') { window['ga-disable-G-FNR5STJD9R'] = true; }
+    // content_group: which page this is, for the "Content group" dimension in GA4
+    gtag('config', 'G-FNR5STJD9R', { content_group: 'OmniHMR' });
     </script>
 
     <meta charset="UTF-8">

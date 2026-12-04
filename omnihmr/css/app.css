@@ -107,3 +107,5 @@ body.zoom-open { overflow: hidden; }
 .table-scroll .results-table tr.ours td:first-child { background: #f2f7fc; }
 /* Supplementary figure under each population tab's paper figure */
 .supp-block { margin-top: 28px; }
+.fig-narrow { max-width: 62%; }
+@media (max-width: 600px) { .fig-narrow { max-width: 100%; } }

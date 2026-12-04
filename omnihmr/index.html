@@ -103,8 +103,7 @@
                         </a>
                     </li>
                     <li>
-                        <!-- TODO: code link once the repository is public -->
-                        <a href="#" title="Code coming soon">
+                        <a href="https://github.com/agelosk/omnihmr">
                             <img src="img/github.png" height="60" alt="">
                             <h4><strong>Code</strong></h4>
                         </a>
@@ -188,130 +187,34 @@
                     full screen, then zoom with the wheel or a pinch and drag to pan.
                 </p>
                 <div class="pop-tabs" id="pop-tabs" role="tablist" aria-label="Population">
-                    <button type="button" role="tab" data-tab="all" class="active" aria-selected="true">All ages</button>
-                    <button type="button" role="tab" data-tab="infants" aria-selected="false">Infants</button>
+                    <button type="button" role="tab" data-tab="infants" class="active" aria-selected="true">Infants</button>
                     <button type="button" role="tab" data-tab="children" aria-selected="false">Toddlers &amp; children</button>
                     <button type="button" role="tab" data-tab="adults" aria-selected="false">Adults</button>
                     <button type="button" role="tab" data-tab="limb" aria-selected="false">Limb loss</button>
                     <button type="button" role="tab" data-tab="wild" aria-selected="false">Photographs</button>
                 </div>
 
-                <div class="pop-panel" data-panel="all">
-                    <img src="img/qual_gt.jpg" class="img-responsive center-block zoomable" alt="Test sets with 3D ground truth, from infants to adults">
-                    <p class="text-justify caption">
-                        <b>Test sets with 3D ground truth, from infants to adults</b> (selected frames; MINI-RGBD renders real infant
-                        motion). Each method's people are drawn where it placed them, seen from the camera at one metric scale per
-                        row. Numbers: this frame's size relative to the ground truth (infant, toddler) and MPJPE in mm (adults).
-                    </p>
-                </div>
-                <div class="pop-panel" data-panel="infants" hidden>
-                    <img src="img/qual_gt_infants.jpg" class="img-responsive center-block zoomable" alt="An infant from MINI-RGBD: ground truth, four baselines and OmniHMR">
-                    <p class="text-justify caption">
-                        <b>Infant, MINI-RGBD</b> (rendered from real infant motion, with 3D ground truth). Drawn from the camera at
-                        one metric scale. Numbers: the infant's size relative to the ground truth; 1.00&times; is right. The
-                        baselines make the infant two to three times too large.
-                    </p>
+                <!-- One figure per population, built with the supplement's page builder: the paper figure's examples
+                     first, then the supplementary rows, so every row shares the same columns (img/combined/) -->
+                <div class="pop-panel" data-panel="infants">
+                    <img src="img/combined/infants.jpg" class="img-responsive center-block zoomable"
+                         alt="Infants from MINI-RGBD and SyRIP: input, ground truth, six baselines and OmniHMR, with side views">
                 </div>
                 <div class="pop-panel" data-panel="children" hidden>
-                    <img src="img/qual_gt_children.jpg" class="img-responsive center-block zoomable" alt="A toddler and parent from CMU Panoptic: ground truth, four baselines and OmniHMR">
-                    <p class="text-justify caption">
-                        <b>Toddler and parent, CMU Panoptic.</b> Drawn from the camera at one metric scale. Numbers: the toddler's
-                        size relative to the ground truth.
-                    </p>
+                    <img src="img/combined/children.jpg" class="img-responsive center-block zoomable" loading="lazy"
+                         alt="Toddlers and children from CMU Panoptic and Relative Human: input, ground truth, six baselines and OmniHMR">
                 </div>
                 <div class="pop-panel" data-panel="adults" hidden>
-                    <img src="img/qual_gt_adults.jpg" class="img-responsive center-block zoomable" alt="Two adults from 3DPW: ground truth, four baselines and OmniHMR">
-                    <p class="text-justify caption">
-                        <b>Adults, 3DPW.</b> Drawn from the camera at one metric scale. Numbers: MPJPE in mm for this frame.
-                    </p>
+                    <img src="img/combined/adults.jpg" class="img-responsive center-block zoomable" loading="lazy"
+                         alt="Adults from 3DPW, EMDB and RICH: input, ground truth, six baselines and OmniHMR">
                 </div>
-
-                <div class="pop-panel supp-block" data-panel="infants" hidden>
-                    <img src="img/supp/supp_infants.jpg" class="img-responsive center-block zoomable" loading="lazy"
-                         alt="Supplementary infant examples from MINI-RGBD and SyRIP: ground truth, six baselines and OmniHMR, with side views">
-                    <p class="text-justify caption">
-                        <b>Infants: MINI-RGBD and SyRIP.</b> MINI-RGBD renders real infant motion with 3D ground truth. SyRIP
-                        provides photographs with 2D annotations only. Methods receive identical boxes and intrinsics: ground truth
-                        for MINI-RGBD, annotated boxes and focal length equal to the image diagonal for SyRIP. Side views share a
-                        depth axis and metric scale within each row. The start distance is labelled once, with depth increasing
-                        rightwards and ticks every 1&nbsp;m. Numbers give infant size relative to ground truth on MINI-RGBD. SyRIP
-                        has no 3D labels, so it has no size ratio.
-                    </p>
-                </div>
-                <div class="pop-panel supp-block" data-panel="children" hidden>
-                    <img src="img/supp/supp_children.jpg" class="img-responsive center-block zoomable" loading="lazy"
-                         alt="Supplementary toddler and child examples from CMU Panoptic and Relative Human">
-                    <p class="text-justify caption">
-                        <b>Toddlers and children: CMU Panoptic and Relative Human.</b> Panoptic examples show toddler size and
-                        placement. Relative Human shows group depth ordering. All methods receive the same ViTDet-H boxes and
-                        intrinsics: ground truth for Panoptic, MoGe-2 for Relative Human. Ground truth is 3D skeletons for Panoptic
-                        and 2D keypoints with depth layers for Relative Human (1 = nearest). Side views share a depth axis and
-                        metric scale per row, labelled once at the start. Depth increases rightwards, with 1&nbsp;m ticks. Numbers
-                        give toddler size relative to ground truth or correctly ordered depth pairs. <sup>&dagger;</sup>trained on
-                        Relative Human train; <sup>&Dagger;</sup>trained on these <b>test</b> sequences.
-                    </p>
-                </div>
-                <div class="pop-panel supp-block" data-panel="adults" hidden>
-                    <img src="img/supp/supp_adults.jpg" class="img-responsive center-block zoomable" loading="lazy"
-                         alt="Supplementary adult examples from 3DPW, EMDB and RICH">
-                    <p class="text-justify caption">
-                        <b>Adults: frames from 3DPW, EMDB and RICH.</b> Examples include seated poses, close interaction, inverted
-                        poses and floor exercises. All methods receive the ground-truth box and camera intrinsics. Meshes retain
-                        their predicted placement and share one metric scale per row. Numbers report MPJPE in mm on each
-                        benchmark's joints. <sup>&dagger;</sup>trained on that benchmark's training split.
-                    </p>
-                </div>
-
                 <div class="pop-panel" data-panel="limb" hidden>
-                    <div class="row">
-                        <div class="col-sm-7">
-                            <img src="img/qual_limb.jpg" class="img-responsive center-block zoomable" alt="Limb loss: SAM 3D Body, AJAHR and OmniHMR">
-                        </div>
-                        <div class="col-sm-5">
-                            <p class="text-justify caption">
-                                <b>Limb loss.</b> Selected RSP3D frames and photos, seen from the camera. SAM&nbsp;3D&nbsp;Body adds
-                                missing limbs, AJAHR often cuts intact ones; OmniHMR removes only the missing ones.
-                            </p>
-                            <p class="text-justify">
-                                A missing limb is decided per image: Stage&nbsp;1 flags it, and its vertices are simply left out of
-                                the mesh.
-                            </p>
-                        </div>
-                    </div>
-                    <div class="supp-block">
-                        <img src="img/supp/supp_limb.jpg" class="img-responsive center-block zoomable" loading="lazy"
-                             alt="Supplementary limb-loss examples: RSP3D frames and photographs with SAM 3D Body, AJAHR and OmniHMR">
-                        <p class="text-justify caption">
-                            <b>Limb loss: RSP3D frames and photographs.</b> Examples cover below-knee, above-knee and bilateral leg
-                            loss, and above-elbow arm loss. SAM&nbsp;3D&nbsp;Body reconstructs missing limbs, while AJAHR sometimes
-                            removes intact ones. OmniHMR removes the missing limbs in these examples, except for a leg prosthesis
-                            concealed by trousers in the pull-up photograph. Prostheses are not rendered. On RSP3D, all meshes are
-                            placed at the ground-truth pelvis and bystanders are blurred. ResiHMR and RSP3D's method are omitted
-                            because no released models were available.
-                        </p>
-                    </div>
+                    <img src="img/combined/limb.jpg" class="img-responsive center-block zoomable" loading="lazy"
+                         alt="Limb loss: RSP3D frames and photographs with SAM 3D Body, AJAHR and OmniHMR in limb-loss mode">
                 </div>
-
                 <div class="pop-panel" data-panel="wild" hidden>
-                    <img src="img/qual_wild.jpg" class="img-responsive center-block zoomable" alt="Children in photographs, OmniHMR and baselines">
-                    <p class="text-justify caption">
-                        <b>Photographs.</b> Selected photos where OmniHMR comes closest to the usual size for the child's age. Same
-                        boxes and MoGe-2 intrinsics for every method, seen from the photo's camera at one metric scale. Numbers: the
-                        youngest child's height and, in brackets, its ratio to the WHO median for the age estimated from the photo, a
-                        plausibility check, since our child re-fits follow these charts.
-                    </p>
-                    <div class="supp-block">
-                        <img src="img/supp/supp_wild.jpg" class="img-responsive center-block zoomable" loading="lazy"
-                             alt="Supplementary photographs of children of different ages, OmniHMR and baselines, with side views">
-                        <p class="text-justify caption">
-                            <b>Photographs: examples across childhood.</b> All methods receive the same ViTDet-H boxes and MoGe-2
-                            intrinsics. Meshes are shown from the input camera at a common metric scale per row, with side views
-                            revealing size and depth. Numbers give the youngest child's predicted height and its ratio to the WHO
-                            median for the age estimated from the photograph. This is a plausibility check, not measured 3D ground
-                            truth. In these examples, OmniHMR's ratio is closest to one, with a margin of 0.02&ndash;0.06 over the next
-                            closest method in each row.
-                        </p>
-                    </div>
+                    <img src="img/combined/wild.jpg" class="img-responsive center-block zoomable" loading="lazy"
+                         alt="Children of different ages in photographs: OmniHMR and baselines, with side views">
                 </div>
             </div>
         </div>

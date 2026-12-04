@@ -26,5 +26,5 @@
             show(next.getAttribute('data-tab'), true);
         });
     });
-    show('all');
+    show(buttons[0].getAttribute('data-tab'));
 })();

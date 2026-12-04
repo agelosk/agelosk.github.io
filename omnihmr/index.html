@@ -116,7 +116,7 @@
         <!-- Teaser -->
         <div class="row">
             <div class="col-md-12 teaser-wide">
-                <img src="img/teaser_t1v2.jpg" class="img-responsive center-block"
+                <img src="img/teaser_t1v2.jpg" class="img-responsive center-block zoomable"
                      alt="OmniHMR meshes on photographs of an infant, children, adults and people with limb loss, and the same meshes in 3D at one metric scale">
             </div>
             <div class="col-md-10 col-md-offset-1">
@@ -167,7 +167,7 @@
         <div class="row">
             <div class="col-md-10 col-md-offset-1">
                 <h3>Method</h3>
-                <img src="img/overview.jpg" class="img-responsive center-block" alt="Overview of OmniHMR">
+                <img src="img/overview.jpg" class="img-responsive center-block zoomable" alt="Overview of OmniHMR">
             </div>
             <div class="col-md-8 col-md-offset-2">
                 <p class="text-justify caption">
@@ -179,168 +179,142 @@
             </div>
         </div>
 
-        <!-- Interactive results (built from the supplementary's qualitative pages: img/results/results.json) -->
+        <!-- Results: one tab per population; each shows the paper figure for it, then the supplementary figure (failure-case pages left out) -->
         <div class="row" id="results">
             <div class="col-md-10 col-md-offset-1">
                 <h3>Results</h3>
                 <p class="text-justify">
-                    Pick who is in the picture, then an example. Drag across the 3D view to compare a baseline (left) with
-                    OmniHMR (right); the buttons below it choose the baseline. Every method gets the same boxes and camera,
-                    and each example is drawn at one metric scale, so sizes compare directly.
+                    Pick a population to see its results from the paper and the supplementary material. Click any figure to open it
+                    full screen, then zoom with the wheel or a pinch and drag to pan.
                 </p>
-                <div class="pop-picker" id="pop-picker" role="tablist"></div>
-                <div class="ex-picker" id="ex-picker"></div>
-                <p class="ex-title" id="ex-title"></p>
-                <div class="ex-view">
-                    <figure class="ex-input">
-                        <img id="ex-input" alt="Input image">
-                        <figcaption>Input</figcaption>
-                    </figure>
-                    <div class="ex-compare">
-                        <div class="wipe" id="wipe-cam" tabindex="0" role="slider" aria-label="Compare the baseline with OmniHMR"
-                             aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
-                            <img class="wipe-ours" alt="OmniHMR">
-                            <div class="wipe-base"><img alt="Baseline"></div>
-                            <div class="wipe-handle"></div>
-                            <span class="wipe-label left"></span>
-                            <span class="wipe-label right"></span>
+                <div class="pop-tabs" id="pop-tabs" role="tablist" aria-label="Population">
+                    <button type="button" role="tab" data-tab="all" class="active" aria-selected="true">All ages</button>
+                    <button type="button" role="tab" data-tab="infants" aria-selected="false">Infants</button>
+                    <button type="button" role="tab" data-tab="children" aria-selected="false">Toddlers &amp; children</button>
+                    <button type="button" role="tab" data-tab="adults" aria-selected="false">Adults</button>
+                    <button type="button" role="tab" data-tab="limb" aria-selected="false">Limb loss</button>
+                    <button type="button" role="tab" data-tab="wild" aria-selected="false">Photographs</button>
+                </div>
+
+                <div class="pop-panel" data-panel="all">
+                    <img src="img/qual_gt.jpg" class="img-responsive center-block zoomable" alt="Test sets with 3D ground truth, from infants to adults">
+                    <p class="text-justify caption">
+                        <b>Test sets with 3D ground truth, from infants to adults</b> (selected frames; MINI-RGBD renders real infant
+                        motion). Each method's people are drawn where it placed them, seen from the camera at one metric scale per
+                        row. Numbers: this frame's size relative to the ground truth (infant, toddler) and MPJPE in mm (adults).
+                    </p>
+                </div>
+                <div class="pop-panel" data-panel="infants" hidden>
+                    <img src="img/qual_gt_infants.jpg" class="img-responsive center-block zoomable" alt="An infant from MINI-RGBD: ground truth, four baselines and OmniHMR">
+                    <p class="text-justify caption">
+                        <b>Infant, MINI-RGBD</b> (rendered from real infant motion, with 3D ground truth). Drawn from the camera at
+                        one metric scale. Numbers: the infant's size relative to the ground truth; 1.00&times; is right. The
+                        baselines make the infant two to three times too large.
+                    </p>
+                </div>
+                <div class="pop-panel" data-panel="children" hidden>
+                    <img src="img/qual_gt_children.jpg" class="img-responsive center-block zoomable" alt="A toddler and parent from CMU Panoptic: ground truth, four baselines and OmniHMR">
+                    <p class="text-justify caption">
+                        <b>Toddler and parent, CMU Panoptic.</b> Drawn from the camera at one metric scale. Numbers: the toddler's
+                        size relative to the ground truth.
+                    </p>
+                </div>
+                <div class="pop-panel" data-panel="adults" hidden>
+                    <img src="img/qual_gt_adults.jpg" class="img-responsive center-block zoomable" alt="Two adults from 3DPW: ground truth, four baselines and OmniHMR">
+                    <p class="text-justify caption">
+                        <b>Adults, 3DPW.</b> Drawn from the camera at one metric scale. Numbers: MPJPE in mm for this frame.
+                    </p>
+                </div>
+
+                <div class="pop-panel supp-block" data-panel="infants" hidden>
+                    <img src="img/supp/supp_infants.jpg" class="img-responsive center-block zoomable" loading="lazy"
+                         alt="Supplementary infant examples from MINI-RGBD and SyRIP: ground truth, six baselines and OmniHMR, with side views">
+                    <p class="text-justify caption">
+                        <b>Infants: MINI-RGBD and SyRIP.</b> MINI-RGBD renders real infant motion with 3D ground truth. SyRIP
+                        provides photographs with 2D annotations only. Methods receive identical boxes and intrinsics: ground truth
+                        for MINI-RGBD, annotated boxes and focal length equal to the image diagonal for SyRIP. Side views share a
+                        depth axis and metric scale within each row. The start distance is labelled once, with depth increasing
+                        rightwards and ticks every 1&nbsp;m. Numbers give infant size relative to ground truth on MINI-RGBD. SyRIP
+                        has no 3D labels, so it has no size ratio.
+                    </p>
+                </div>
+                <div class="pop-panel supp-block" data-panel="children" hidden>
+                    <img src="img/supp/supp_children.jpg" class="img-responsive center-block zoomable" loading="lazy"
+                         alt="Supplementary toddler and child examples from CMU Panoptic and Relative Human">
+                    <p class="text-justify caption">
+                        <b>Toddlers and children: CMU Panoptic and Relative Human.</b> Panoptic examples show toddler size and
+                        placement. Relative Human shows group depth ordering. All methods receive the same ViTDet-H boxes and
+                        intrinsics: ground truth for Panoptic, MoGe-2 for Relative Human. Ground truth is 3D skeletons for Panoptic
+                        and 2D keypoints with depth layers for Relative Human (1 = nearest). Side views share a depth axis and
+                        metric scale per row, labelled once at the start. Depth increases rightwards, with 1&nbsp;m ticks. Numbers
+                        give toddler size relative to ground truth or correctly ordered depth pairs. <sup>&dagger;</sup>trained on
+                        Relative Human train; <sup>&Dagger;</sup>trained on these <b>test</b> sequences.
+                    </p>
+                </div>
+                <div class="pop-panel supp-block" data-panel="adults" hidden>
+                    <img src="img/supp/supp_adults.jpg" class="img-responsive center-block zoomable" loading="lazy"
+                         alt="Supplementary adult examples from 3DPW, EMDB and RICH">
+                    <p class="text-justify caption">
+                        <b>Adults: frames from 3DPW, EMDB and RICH.</b> Examples include seated poses, close interaction, inverted
+                        poses and floor exercises. All methods receive the ground-truth box and camera intrinsics. Meshes retain
+                        their predicted placement and share one metric scale per row. Numbers report MPJPE in mm on each
+                        benchmark's joints. <sup>&dagger;</sup>trained on that benchmark's training split.
+                    </p>
+                </div>
+
+                <div class="pop-panel" data-panel="limb" hidden>
+                    <div class="row">
+                        <div class="col-sm-7">
+                            <img src="img/qual_limb.jpg" class="img-responsive center-block zoomable" alt="Limb loss: SAM 3D Body, AJAHR and OmniHMR">
                         </div>
-                        <div class="wipe side" id="wipe-side">
-                            <img class="wipe-ours" alt="OmniHMR, side view">
-                            <div class="wipe-base"><img alt="Baseline, side view"></div>
-                            <div class="wipe-handle"></div>
-                            <span class="wipe-tag">side view</span>
+                        <div class="col-sm-5">
+                            <p class="text-justify caption">
+                                <b>Limb loss.</b> Selected RSP3D frames and photos, seen from the camera. SAM&nbsp;3D&nbsp;Body adds
+                                missing limbs, AJAHR often cuts intact ones; OmniHMR removes only the missing ones.
+                            </p>
+                            <p class="text-justify">
+                                A missing limb is decided per image: Stage&nbsp;1 flags it, and its vertices are simply left out of
+                                the mesh.
+                            </p>
                         </div>
-                        <div class="base-picker" id="base-picker"></div>
+                    </div>
+                    <div class="supp-block">
+                        <img src="img/supp/supp_limb.jpg" class="img-responsive center-block zoomable" loading="lazy"
+                             alt="Supplementary limb-loss examples: RSP3D frames and photographs with SAM 3D Body, AJAHR and OmniHMR">
+                        <p class="text-justify caption">
+                            <b>Limb loss: RSP3D frames and photographs.</b> Examples cover below-knee, above-knee and bilateral leg
+                            loss, and above-elbow arm loss. SAM&nbsp;3D&nbsp;Body reconstructs missing limbs, while AJAHR sometimes
+                            removes intact ones. OmniHMR removes the missing limbs in these examples, except for a leg prosthesis
+                            concealed by trousers in the pull-up photograph. Prostheses are not rendered. On RSP3D, all meshes are
+                            placed at the ground-truth pelvis and bystanders are blurred. ResiHMR and RSP3D's method are omitted
+                            because no released models were available.
+                        </p>
                     </div>
                 </div>
-                <p class="text-justify caption small" id="ex-note"></p>
+
+                <div class="pop-panel" data-panel="wild" hidden>
+                    <img src="img/qual_wild.jpg" class="img-responsive center-block zoomable" alt="Children in photographs, OmniHMR and baselines">
+                    <p class="text-justify caption">
+                        <b>Photographs.</b> Selected photos where OmniHMR comes closest to the usual size for the child's age. Same
+                        boxes and MoGe-2 intrinsics for every method, seen from the photo's camera at one metric scale. Numbers: the
+                        youngest child's height and, in brackets, its ratio to the WHO median for the age estimated from the photo, a
+                        plausibility check, since our child re-fits follow these charts.
+                    </p>
+                    <div class="supp-block">
+                        <img src="img/supp/supp_wild.jpg" class="img-responsive center-block zoomable" loading="lazy"
+                             alt="Supplementary photographs of children of different ages, OmniHMR and baselines, with side views">
+                        <p class="text-justify caption">
+                            <b>Photographs: examples across childhood.</b> All methods receive the same ViTDet-H boxes and MoGe-2
+                            intrinsics. Meshes are shown from the input camera at a common metric scale per row, with side views
+                            revealing size and depth. Numbers give the youngest child's predicted height and its ratio to the WHO
+                            median for the age estimated from the photograph. This is a plausibility check, not measured 3D ground
+                            truth. In these examples, OmniHMR's ratio is closest to one, with a margin of 0.02&ndash;0.06 over the next
+                            closest method in each row.
+                        </p>
+                    </div>
+                </div>
             </div>
         </div>
-
-        <script>
-        (function () {
-            var NOTES = {
-                infants: 'Numbers: the infant’s size relative to the ground truth (1.00× is right). MINI-RGBD renders real infant motion with 3D ground truth; SyRIP photographs have no 3D labels, so no number.',
-                children: 'Numbers: the toddler’s size relative to the ground truth (CMU Panoptic) or the correctly ordered depth pairs (Relative Human). † trained on Relative Human train; ‡ NLF was trained on these Panoptic test sequences.',
-                adults: 'Numbers: MPJPE in mm on the benchmark’s joints. † trained on that benchmark’s training split.',
-                limb: 'OmniHMR in limb-loss mode removes only the missing limbs; SAM 3D Body adds them back and AJAHR sometimes cuts intact ones. Prostheses are not rendered; RSP3D bystanders are blurred.',
-                wild: 'Numbers: the youngest child’s predicted height and, in brackets, its ratio to the WHO median for the age estimated from the photograph: a plausibility check, not 3D ground truth.'
-            };
-            var data, page, ex, base, pos = 50;
-            var $ = function (id) { return document.getElementById(id); };
-            var cam = $('wipe-cam'), side = $('wipe-side');
-
-            function button(parent, label, onClick, cls) {
-                var b = document.createElement('button');
-                b.type = 'button';
-                if (cls) b.className = cls;
-                if (typeof label === 'string') b.textContent = label; else b.appendChild(label);
-                b.addEventListener('click', onClick);
-                parent.appendChild(b);
-                return b;
-            }
-            function setActive(parent, el) {
-                Array.prototype.forEach.call(parent.children, function (c) {
-                    c.classList.toggle('active', c === el);
-                    c.setAttribute('aria-pressed', c === el ? 'true' : 'false');
-                });
-            }
-            function setPos(p) {
-                pos = Math.max(0, Math.min(100, p));
-                [cam, side].forEach(function (w) {
-                    w.querySelector('.wipe-base').style.clipPath = 'inset(0 ' + (100 - pos) + '% 0 0)';
-                    w.querySelector('.wipe-handle').style.left = pos + '%';
-                });
-                cam.setAttribute('aria-valuenow', Math.round(pos));
-            }
-            function label(m) { return m.name + (m.num ? '  ' + m.num : ''); }
-            function showBase(m, btn) {
-                base = m;
-                var ours = ex.methods.filter(function (x) { return x.key === 'child_feat'; })[0];
-                cam.querySelector('.wipe-ours').src = 'img/results/' + ours.img;
-                cam.querySelector('.wipe-base img').src = 'img/results/' + m.img;
-                cam.querySelector('.wipe-label.left').textContent = label(m);
-                cam.querySelector('.wipe-label.right').textContent = label(ours);
-                cam.querySelector('.wipe-label.right').classList.toggle('best', !!ours.best);
-                cam.querySelector('.wipe-label.left').classList.toggle('best', !!m.best);
-                cam.style.aspectRatio = ours.wh[0] + ' / ' + ours.wh[1];
-                // at most ~60% of the screen tall, so an example fits on screen with its picker
-                var maxH = Math.max(320, Math.min(560, window.innerHeight * 0.6));
-                cam.style.maxWidth = Math.round(maxH * ours.wh[0] / ours.wh[1]) + 'px';
-                side.style.maxWidth = cam.style.maxWidth;
-                if (ours.side && m.side) {
-                    side.style.display = '';
-                    side.style.aspectRatio = ours.side_wh[0] + ' / ' + ours.side_wh[1];
-                    side.querySelector('.wipe-ours').src = 'img/results/' + ours.side;
-                    side.querySelector('.wipe-base img').src = 'img/results/' + m.side;
-                } else {
-                    side.style.display = 'none';
-                }
-                setActive($('base-picker'), btn);
-                setPos(pos);
-            }
-            function showExample(e, btn) {
-                ex = e;
-                setActive($('ex-picker'), btn);
-                $('ex-title').innerHTML = '';
-                var b = document.createElement('b'); b.textContent = e.title;
-                $('ex-title').appendChild(b);
-                $('ex-title').appendChild(document.createTextNode(' ' + e.sub));
-                $('ex-input').src = 'img/results/' + e.input;
-                var bp = $('base-picker'); bp.innerHTML = '';
-                var others = e.methods.filter(function (m) { return m.key !== 'child_feat'; });
-                var first = null, keep = null;
-                others.forEach(function (m) {
-                    var bb = button(bp, m.name, function () { showBase(m, bb); });
-                    if (!first && m.key !== 'gt') first = [m, bb];
-                    if (base && m.key === base.key) keep = [m, bb];
-                });
-                var pick = keep || first || [others[0], bp.children[0]];
-                showBase(pick[0], pick[1]);
-            }
-            function showPage(p, btn) {
-                page = p;
-                setActive($('pop-picker'), btn);
-                var ep = $('ex-picker'); ep.innerHTML = '';
-                p.examples.forEach(function (e, i) {
-                    var img = document.createElement('img');
-                    img.src = 'img/results/' + e.input; img.alt = e.title + ', ' + e.sub;
-                    var bb = button(ep, img, function () { showExample(e, bb); });
-                    bb.title = e.title + ': ' + e.sub;
-                    if (i === 0) showExample(e, bb);
-                });
-                $('ex-note').textContent = NOTES[p.page] || '';
-            }
-
-            function drag(w) {
-                function at(ev) {
-                    var r = w.getBoundingClientRect();
-                    setPos((ev.clientX - r.left) / r.width * 100);
-                }
-                var down = false;
-                w.addEventListener('pointerdown', function (ev) { down = true; w.setPointerCapture(ev.pointerId); at(ev); });
-                w.addEventListener('pointermove', function (ev) { if (down || ev.pointerType === 'mouse') at(ev); });
-                w.addEventListener('pointerup', function () { down = false; });
-                w.addEventListener('pointercancel', function () { down = false; });
-            }
-            drag(cam); drag(side);
-            cam.addEventListener('keydown', function (ev) {
-                if (ev.key === 'ArrowLeft') { setPos(pos - 5); ev.preventDefault(); }
-                if (ev.key === 'ArrowRight') { setPos(pos + 5); ev.preventDefault(); }
-            });
-
-            fetch('img/results/results.json').then(function (r) { return r.json(); }).then(function (d) {
-                data = d;
-                var pp = $('pop-picker');
-                d.forEach(function (p, i) {
-                    var bb = button(pp, p.title, function () { showPage(p, bb); });
-                    bb.setAttribute('role', 'tab');
-                    if (i === 0) showPage(p, bb);
-                });
-            });
-        })();
-        </script>
 
         <!-- Citation -->
         <div class="row">
@@ -357,5 +331,7 @@
         </div>
 
     </div>
+    <script src="js/results.js"></script>
+    <script src="js/zoom.js"></script>
 </body>
 </html>

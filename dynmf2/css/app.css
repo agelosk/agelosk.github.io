@@ -9,6 +9,7 @@ h3 { margin-top: 36px; }
 .links h4 { margin: 6px 0 0; }
 .links img, .links .icon { display: block; height: 60px; width: auto; margin: 0 auto; }
 .caption { color: #444; margin-top: 10px; }
+.method-fig2 { margin-top: 24px; } /* second Method figure, stacked under the overview */
 
 /* Teaser: three panels at one height (flex-grow = width/height of each image) */
 .teaser { display: flex; gap: 10px; align-items: flex-start; margin-top: 28px; }

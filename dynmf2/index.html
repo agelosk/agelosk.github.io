@@ -58,9 +58,11 @@
     <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
     <link rel="stylesheet" href="css/bootstrap.min.css">
     <link rel="stylesheet" href="css/app.css">
+    <link rel="stylesheet" href="css/modules.css">
 </head>
 
 <body>
+
     <div class="container" id="main">
 
         <div class="row">
@@ -90,7 +92,7 @@
                 <ul class="nav nav-pills nav-justified links">
                     <li>
                         <a href="https://arxiv.org/abs/2611.34931">
-                            <img src="img/ff_paper_image.png" height="60" alt="">
+                            <img src="img/dynmf2_paper_thumb.png" height="60" alt="">
                             <h4><strong>Paper</strong></h4>
                         </a>
                     </li>
@@ -101,6 +103,34 @@
                         </a>
                     </li>
                 </ul>
+            </div>
+        </div>
+
+        <!-- NEW (1 of 3): animated teaser. One clip holds the input video (top half) and the motions (bottom half);
+             js/hero.js draws both halves on a canvas, split by a draggable divider. -->
+        <div class="row">
+            <div class="col-md-8 col-md-offset-2">
+                <figure class="hero">
+                    <div class="hero-stage" id="hero-stage">
+                        <video id="hero-video" muted loop playsinline preload="auto" poster="media/hero/bear_stack.jpg" aria-hidden="true">
+                            <source src="media/hero/bear_stack.mp4" type="video/mp4">
+                        </video>
+                        <canvas id="hero-canvas" role="img" aria-label="The bear video: the input on the left of the divider, the rigid motions of DynMF2 on the right"></canvas>
+                        <button type="button" class="hero-tag left" id="hero-left">Input video</button>
+                        <button type="button" class="hero-tag right" id="hero-right">DynMF2 motions</button>
+                        <div class="hero-divider" id="hero-divider" role="slider" tabindex="0" aria-label="Divider between the input video and the motions"
+                             aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+                            <span class="hero-knob"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l-5 6 5 6M15 6l5 6-5 6"/></svg></span>
+                        </div>
+                        <button type="button" class="hero-play" id="hero-play" aria-label="Pause the video"></button>
+                    </div>
+                    <figcaption class="text-justify">
+                         <b>One casual video, a handful of rigid motions.</b> Drag across <i>bear</i> (DAVIS). Left of the line:
+                        the input video. Right: the motions of DynMF2 drawn over it, one colour per motion, with their SE(3) frames.
+                        What stands still, left uncoloured, is one more motion: the camera's.
+                        <a href="#explore">Turn this scene around in 4D&nbsp;&darr;</a>
+                    </figcaption>
+                </figure>
             </div>
         </div>
 
@@ -162,41 +192,95 @@
             </div>
         </div>
 
+        <!-- NEW (2 of 3): the motions in 4D. js/viewer.js loads viewer/splat/<scene>/ (the model's Gaussians) when the section comes near. -->
+        <div class="row" id="explore">
+            <div class="col-md-12">
+                <h3>Explore the motions</h3>
+                <p class="text-justify">
+                    In DynMF2 a scene moves by a short list of rigid motions, and every Gaussian follows exactly one of them. What
+                    stands still needs no mask: it follows one more motion, the static one, which is the camera's. Below are nine
+                    trained models, drawn in your browser. Pick a motion in the list to see it alone, hide it with the eye, follow its
+                    SE(3) frame and its path, or switch to the camera's frame, where the static motion moves as one rigid piece.
+                </p>
+                <div class="mv" id="mv">
+                    <div class="mv-top">
+                        <div class="mv-scenes" id="mv-scenes" role="group" aria-label="Scene"></div>
+                        <div class="seg2" id="mv-frames" role="group" aria-label="Coordinate frame">
+                            <button type="button" data-frame="world" aria-pressed="true">World frame</button>
+                            <button type="button" data-frame="camera" aria-pressed="false">Camera frame</button>
+                        </div>
+                    </div>
+                    <div class="mv-body">
+                        <div class="mv-stage" id="mv-stage">
+                            <canvas id="mv-canvas" aria-label="3D view of the reconstructed scene"></canvas>
+                            <div class="mv-trainbox" id="mv-trainbox" hidden></div>
+                            <div class="mv-loading" id="mv-loading">The 4D viewer loads when you scroll here.</div>
+                            <div class="mv-hint" id="mv-hint">Drag to orbit, right-drag to pan, click and scroll to zoom</div>
+                        </div>
+                        <div class="mv-list-wrap">
+                            <div class="mv-list">
+                                <div class="mv-list-head"><b id="mv-count">Motions</b><button type="button" class="mv-all" id="mv-all">Show all</button></div>
+                                <div class="mv-cols" aria-hidden="true"><span>Motion</span><span>Gaussians</span><span></span></div>
+                                <ol class="mv-rows" id="mv-rows"></ol>
+                                <p class="mv-small" id="mv-small" hidden></p>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="mv-note" id="mv-note"></p>
+                    <div class="mv-controls">
+                        <div class="mv-time">
+                            <button type="button" id="mv-play" aria-pressed="true">Pause</button>
+                            <input id="mv-t" type="range" min="0" max="81" step="0.01" value="0" aria-label="Frame">
+                            <span class="mv-frame" id="mv-frame">frame 0</span>
+                        </div>
+                        <select id="mv-speed" aria-label="Playback speed">
+                            <option value="6">0.25&times;</option>
+                            <option value="12" selected>0.5&times;</option>
+                            <option value="24">1&times;</option>
+                        </select>
+                        <label class="mv-tog"><input id="mv-tint" type="checkbox" checked> Colour by motion</label>
+                        <label class="mv-tog"><input id="mv-axes" type="checkbox" checked> SE(3) frames</label>
+                        <label class="mv-tog"><input id="mv-paths" type="checkbox" checked> Paths</label>
+                        <label class="mv-tog"><input id="mv-cam" type="checkbox" checked> Camera</label>
+                        <button type="button" id="mv-train" aria-pressed="false">Training view</button>
+                        <button type="button" id="mv-reset">Reset view</button>
+                    </div>
+                    <div class="mv-facts" id="mv-facts"></div>
+                </div>
+                <p class="text-justify caption">
+                    This is the model itself: its Gaussians, rendered in your browser with the same Gaussian splatting as
+                    in training and moved at every frame by the SE(3) transformation of the one motion it follows. The whole moving
+                    scene is these Gaussians and one transformation per motion and frame. The axes are the motions, and each line is
+                    the path along which a motion carries one of its points while the motion is in view. Six are iPhone videos and three are
+                    NVIDIA scenes. Each is learned from a single monocular video, so it looks best near the input views.
+                </p>
+            </div>
+        </div>
+
         <!-- Method -->
         <div class="row">
             <div class="col-md-10 col-md-offset-1">
                 <h3>Method</h3>
                 <img src="img/overview.png" class="img-responsive center-block" alt="Overview of DynMF2 on Truck">
+                <img src="img/tools.jpg" class="img-responsive center-block method-fig2" alt="Requery, merge and split on Jumping, Truck and teddy">
             </div>
             <div class="col-md-8 col-md-offset-2">
                 <p class="text-justify caption">
-                    <b>Overview of DynMF2 on <i>Truck</i>.</b> <i>Left:</i> 3D trajectories from a tracker, depth and the cameras,
+                    <b>Top: overview of DynMF2 on <i>Truck</i>.</b> <i>Left:</i> 3D trajectories from a tracker, depth and the cameras,
                     without masks and with no motion yet. <i>Middle:</i> EM gives each whole trajectory one rigid motion. Starting
                     from k-means, which splits the background, the M-step fits every motion at every frame and the E-step moves each
                     trajectory to its lowest-error motion, until no assignment changes. <i>Right:</i> the trajectories with their
                     motions over the trained model's rendered segmentation. The background is the camera's motion.
+                    <b>Bottom: requery, merge and split on real scenes</b>, shown as rendered motion segmentations with one colour
+                    per motion. (a)&nbsp;<b>Requery</b> on <i>Jumping</i>: the raised arms belong to the background at first, the
+                    rendering error marks them and new tracks (cyan) land on them, and after the revision the arms get motions of
+                    their own. (b)&nbsp;<b>Merge</b> on <i>Truck</i>: seven pieces of the background become one motion, and the
+                    vehicles keep theirs. (c)&nbsp;<b>Split</b> on <i>teddy</i>: the right leg leaves the motion of the body.
                 </p>
                 <p class="text-justify">
                     The factorization becomes a renderable scene with one 3D Gaussian per point. Each Gaussian moves with its point's
                     motion, and the assignment is one-hot: gradients never change it, so a Gaussian never blends motions. The number of
-                    motions and the assignment of every point change only through three tools.
-                </p>
-            </div>
-        </div>
-
-        <!-- Tools -->
-        <div class="row">
-            <div class="col-md-10 col-md-offset-1">
-                <h3>Requery, merge and split</h3>
-                <img src="img/tools.jpg" class="img-responsive center-block" alt="The three tools on Jumping, Truck and teddy">
-            </div>
-            <div class="col-md-8 col-md-offset-2">
-                <p class="text-justify caption">
-                    The three tools on real scenes, shown as rendered motion segmentations with one colour per motion.
-                    (a)&nbsp;<b>Requery</b> on <i>Jumping</i>: the raised arms belong to the background at first, the rendering
-                    error marks them and new tracks (cyan) land on them, and after the revision the arms get motions of their own.
-                    (b)&nbsp;<b>Merge</b> on <i>Truck</i>: seven pieces of the background become one motion, and the vehicles keep
-                    theirs. (c)&nbsp;<b>Split</b> on <i>teddy</i>: the right leg leaves the motion of the body.
+                    motions and the assignment of every point change only through three tools: requery, merge and split.
                 </p>
             </div>
         </div>
@@ -234,6 +318,86 @@
             </div>
         </div>
 
+        <!-- NEW (3 of 3): questions on masks. js/qa.js builds the synced 2x2 players of held-out views (media/qa/). -->
+        <div class="row" id="masks">
+            <div class="col-md-10 col-md-offset-1">
+                <h3>No masks?</h3>
+                <p class="text-justify">
+                    Most methods must be told what moves. Shape of Motion separates moving objects from the static background with
+                    masks drawn from user clicks, and MoSca thresholds the epipolar error of optical flow. DynMF2 is never told what moves.
+                </p>
+
+                <div class="qa" id="qa-left-out">
+                    <h4 class="qa-q">What happens to what the masks leave out?</h4>
+                    <div class="qa-split">
+                        <div>
+                            <p class="text-justify">
+                                It is reconstructed as static. Whatever moves outside the masks or below the threshold, such as a
+                                person walking far in the background, is frozen into the background.
+                            </p>
+                            <p class="text-justify">
+                                Without masks, every motion in the scene competes for its points, not only the objects a segmenter
+                                was asked to find, so small and distant movers get a motion too.
+                            </p>
+                        </div>
+                        <figure class="qa-mask">
+                            <video id="mask-truck" muted playsinline preload="none" poster="media/qa/truck_mask.jpg" data-src="media/qa/truck_mask.mp4" aria-label="Truck from the training camera, with the masks of Shape of Motion in blue"></video>
+                            <figcaption><i>Truck</i>, training camera: the masks of Shape of Motion (blue) cover the truck and the SUV.
+                                The people, the sedan and the white car are outside them.</figcaption>
+                        </figure>
+                    </div>
+                    <div class="cmp" data-clip="truck" data-mask="mask-truck"></div>
+                    <p class="text-justify caption">
+                        A held-out camera of <i>Truck</i>, which no method trained on. In each moment DynMF2 draws the people or the
+                        car that move outside the masks; Shape of Motion leaves them out, and MoSca leaves them out or smears them.
+                        A moment zooms all four views into the same place and plays at half speed; click the views to pause. The
+                        renders of Shape of Motion and MoSca come from our runs of their released code.
+                    </p>
+
+                    <h5 class="qa-sub">The woman walking behind a pillar in <i>Skating</i></h5>
+                    <div class="cmp" data-clip="skating"></div>
+                    <p class="text-justify caption">
+                        A held-out camera of <i>Skating</i>. DynMF2 draws the woman as she passes the pillar; Shape of Motion and
+                        MoSca show the bare wall. The clip ends as she walks into the left edge of this view, which no method
+                        reconstructs.
+                    </p>
+                </div>
+
+                <div class="qa" id="qa-outline">
+                    <h4 class="qa-q">What if a motion is hard to outline?</h4>
+                    <div class="qa-split">
+                        <div>
+                            <p class="text-justify">
+                                Swaying grass, as behind the umbrella in <i>Umbrella</i>, is just as hard to outline with a mask,
+                                and DynMF2 gives it motions of its own.
+                            </p>
+                        </div>
+                        <figure class="qa-mask">
+                            <video id="mask-umbrella" muted playsinline preload="none" poster="media/qa/umbrella_mask.jpg" data-src="media/qa/umbrella_mask.mp4" aria-label="Umbrella from the training camera, with the mask of Shape of Motion in blue"></video>
+                            <figcaption><i>Umbrella</i>, training camera: the mask of Shape of Motion (blue) takes in the whole
+                                planting, with the umbrella, as one region.</figcaption>
+                        </figure>
+                    </div>
+                    <div class="cmp" data-clip="umbrella" data-mask="mask-umbrella"></div>
+                    <p class="text-justify caption">
+                        A held-out camera of <i>Umbrella</i>, cropped to the grass. Shape of Motion renders the right part of the
+                        planting as a streak and MoSca turns the plumes to speckle; DynMF2 keeps the plumes, slightly softer than
+                        the ground truth.
+                    </p>
+                </div>
+
+                <div class="qa" id="qa-how">
+                    <h4 class="qa-q">Then how does DynMF2 tell what moves?</h4>
+                    <p class="text-justify">
+                        It is never told. What stands still is simply one more motion, the camera's, and the E-step gives every point
+                        to the motion that explains its trajectory with the least error. What moves in a scene is not decided in
+                        advance: it emerges from the rigid motions themselves. In the <a href="#explore">viewer above</a>, switch to the
+                        camera frame to see the static motion move as one rigid piece.
+                    </p>
+                </div>
+            </div>
+        </div>
+
         <!-- Comparisons -->
         <div class="row">
             <div class="col-md-10 col-md-offset-1">
@@ -245,36 +409,6 @@
                     Views of five scenes, held out except for <i>backpack</i>, whose single camera leaves only training views.
                     Columns: ground truth, Shape of Motion, MoSca, DynMF2, and the motions of DynMF2, one colour per motion
                     drawn over its rendering.
-                </p>
-                <div class="table-responsive">
-                    <table class="table table-condensed results-table">
-                        <thead>
-                            <tr>
-                                <th rowspan="2">Method</th>
-                                <th rowspan="2" class="text-center">Masks</th>
-                                <th colspan="6" class="text-center group">iPhone</th>
-                                <th colspan="3" class="text-center group">NVIDIA</th>
-                            </tr>
-                            <tr>
-                                <th>EPE&darr;</th><th>AJ&uarr;</th><th>PCK&uarr;</th>
-                                <th>PSNR&uarr;</th><th>SSIM&uarr;</th><th>LPIPS&darr;</th>
-                                <th>PSNR&uarr;</th><th>SSIM&uarr;</th><th>LPIPS&darr;</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr><td>Marbles</td><td class="text-center">&#10003;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>23.46</td><td>0.77</td><td>0.093</td></tr>
-                            <tr><td>MBGS</td><td class="text-center">&#10003;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>16.79</td><td>0.65</td><td>0.37</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td></tr>
-                            <tr><td>Shape of Motion</td><td class="text-center">&#10003;</td><td>0.082</td><td>34.4</td><td>47.0</td><td>16.72</td><td>0.63</td><td>0.45</td><td>23.37</td><td>0.75</td><td>0.102</td></tr>
-                            <tr><td>MoSca<sup>&dagger;</sup></td><td class="text-center">&#10003;</td><td>0.073</td><td>38.1</td><td>51.2</td><td>16.14</td><td>0.57</td><td>0.46</td><td>23.04</td><td>0.75</td><td>0.120</td></tr>
-                            <tr class="ours"><td><b>DynMF2</b></td><td class="text-center">&#10007;</td><td><b>0.058</b></td><td><b>41.0</b></td><td><b>53.2</b></td><td><b>18.05</b></td><td><b>0.66</b></td><td><b>0.34</b></td><td><b>23.83</b></td><td><b>0.80</b></td><td><b>0.089</b></td></tr>
-                        </tbody>
-                    </table>
-                </div>
-                <p class="text-justify caption small">
-                    Novel view synthesis on SoM's five iPhone and seven NVIDIA scenes, with masked metrics, and tracking on all
-                    twelve iPhone scenes (MoSca: eleven). Masks: whether a method needs masks of what moves.
-                    <sup>&dagger;</sup>Re-run by us without test-pose optimisation, with UniDepth instead of LiDAR on iPhone and
-                    its default Metric3D on NVIDIA.
                 </p>
             </div>
         </div>
@@ -316,5 +450,14 @@
 
     </div>
     <script src="js/app.js"></script>
+    <script src="js/hero.js"></script>
+    <script src="js/qa.js"></script>
+    <script type="importmap">
+        { "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+        } }
+    </script>
+    <script type="module" src="js/viewer.js"></script>
 </body>
 </html>

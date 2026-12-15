@@ -109,6 +109,11 @@ h2 {
   font-size: 32px;
 }
 
+/* paper descriptions under each publication: justified, like a paper abstract */
+.paperdesc {
+  text-align: justify;
+}
+
 .one {
   width: 200px;
   height: 125px;

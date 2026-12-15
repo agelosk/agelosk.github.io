@@ -223,25 +223,14 @@
   </td>
 </tr>
 
-<tr onmouseout="difsurvey_stop()" onmouseover="difsurvey_start()">
+<tr>
   <td style="padding:20px;width:25%;vertical-align:middle">
     <div class="one">
-    <div class="two" id='dynmf_image'><video  width=100% height=100% muted autoplay loop>
-    <source src="images/dynmf.mp4" type="video/mp4">
-    Your browser does not support the video tag.
-    </video></div>
-      <img src='images/dynmf.jpg' width="160" class="fit" alt="DynMF trajectories on four dynamic scenes">
+      <video muted autoplay loop playsinline poster="images/dynmf_teaser_poster.jpg"
+             aria-label="DynMF on four dynamic scenes: a person doing jumping jacks, a T-rex skeleton, a monster and three bouncing balls, with the trajectories of its Gaussians">
+      <source src="images/dynmf_teaser.mp4" type="video/mp4">
+      </video>
     </div>
-    <script type="text/javascript">
-      function difsurvey_start() {
-        document.getElementById('dynmf_image').style.opacity = "1";
-      }
-
-      function difsurvey_stop() {
-        document.getElementById('dynmf_image').style.opacity = "0";
-      }
-      difsurvey_stop()
-    </script>
   </td>
   <td style="padding:20px;width:75%;vertical-align:middle">
     <a href="dynmf/">
